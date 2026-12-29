@@ -1,13 +1,17 @@
 class_name TrainController
 extends Node3D
-## Движение локомотива вдоль Curve3D.
-## Скорость меняется только через ускорение, торможение и сопротивление —
-## мгновенного изменения скорости нет, вся логика идёт в _physics_process().
+## Движение локомотива по сети сегментов TrackNetwork.
+## Положение задаётся парой (сегмент, расстояние вдоль его Curve3D); при
+## достижении конца сегмента поезд переходит на следующий по выбранной ветке
+## развилки, сохраняя скорость. Скорость меняется только через ускорение,
+## торможение и сопротивление в _physics_process().
 
 @export_group("Track")
-## Путь, по которому движется локомотив (Path3D с Curve3D).
-@export var track_path: NodePath
-## Начальная позиция вдоль пути, м.
+## Сеть путей, по которой движется локомотив.
+@export var network: TrackNetwork
+## Идентификатор сегмента, на котором стартует локомотив.
+@export var start_segment_id: StringName = &"start"
+## Начальная позиция вдоль стартового сегмента, м.
 @export var start_distance := 8.0
 
 @export_group("Speed")
@@ -37,10 +41,9 @@ extends Node3D
 var _speed := 0.0
 var _power := 0.0
 var _brake := 0.0
-var _distance := 0.0
-var _curve: Curve3D
-var _path_offset := Transform3D.IDENTITY
-var _path_length := 0.0
+var _total_distance := 0.0
+var _segment: TrackSegment
+var _segment_distance := 0.0
 
 
 ## Текущая скорость, м/с.
@@ -63,29 +66,62 @@ var brake: float:
 	get:
 		return _brake
 
-## Пройденное расстояние вдоль пути, м.
+## Пройденный по сети путь, м.
 var distance: float:
 	get:
-		return _distance
+		return _total_distance
+
+## Сегмент, на котором сейчас находится локомотив.
+var current_segment: TrackSegment:
+	get:
+		return _segment
+
+## Расстояние от начала текущего сегмента, м.
+var segment_distance: float:
+	get:
+		return _segment_distance
 
 
 func _ready() -> void:
-	var path := get_node_or_null(track_path) as Path3D
-	if path == null or path.curve == null or path.curve.get_baked_length() <= 0.0:
-		push_error("TrainController: не найден Path3D с непустой Curve3D по пути '%s'." % track_path)
+	if network == null:
+		push_error("TrainController: не задана сеть путей (network).")
 		set_physics_process(false)
 		return
-	_curve = path.curve
-	_path_offset = path.global_transform
-	_path_length = _curve.get_baked_length()
-	_distance = clampf(start_distance, 0.0, _path_length)
+	var segment := network.get_segment(start_segment_id)
+	if segment == null:
+		push_error("TrainController: в сети нет стартового сегмента '%s'." % start_segment_id)
+		set_physics_process(false)
+		return
+	_segment = segment
+	_segment_distance = clampf(start_distance, 0.0, segment.get_length())
 	_apply_transform()
 
 
 func _physics_process(delta: float) -> void:
 	_update_controls(delta)
 	_update_speed(delta)
-	_move_along_track(delta)
+	_advance(delta)
+
+
+## Развилка, к которой поезд приближается (доступно переключение), или null.
+func approaching_junction() -> TrackSegment:
+	if _segment == null or network == null or not network.is_junction(_segment):
+		return null
+	if _segment.get_length() - _segment_distance <= network.junction_approach_distance:
+		return _segment
+	return null
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var junction := approaching_junction()
+	if junction == null:
+		return
+	if event.is_action_pressed("train_switch_prev"):
+		network.select_relative(junction, -1)
+	elif event.is_action_pressed("train_switch_next"):
+		network.select_relative(junction, 1)
+	elif event.is_action_pressed("train_confirm"):
+		network.confirm_selection(junction)
 
 
 func _update_controls(delta: float) -> void:
@@ -107,14 +143,33 @@ func _update_speed(delta: float) -> void:
 	_speed = clampf(_speed + acceleration * delta, 0.0, max_speed_kmh / 3.6)
 
 
-func _move_along_track(delta: float) -> void:
-	_distance += _speed * delta
-	if _distance >= _path_length:
-		# Конец участка: поезд останавливается у тупика и не сходит с рельсов.
-		_distance = _path_length
-		_speed = 0.0
+## Продвигает поезд на скорость * delta, при необходимости переходя на
+## следующие сегменты. Скорость при переходе не меняется.
+func _advance(delta: float) -> void:
+	var remaining := _speed * delta
+	while remaining > 0.0:
+		var length := _segment.get_length()
+		var to_end := length - _segment_distance
+		if remaining < to_end:
+			_segment_distance += remaining
+			_total_distance += remaining
+			break
+		# Дошли ровно до конца сегмента.
+		_segment_distance = length
+		_total_distance += to_end
+		remaining -= to_end
+		var junction := _segment if network.is_junction(_segment) else null
+		var next := network.get_active_next(_segment)
+		if next == null:
+			# Тупик: поезд останавливается у конца пути.
+			_speed = 0.0
+			break
+		_segment = next
+		_segment_distance = 0.0
+		if junction != null:
+			network.reset_junction(junction)
 	_apply_transform()
 
 
 func _apply_transform() -> void:
-	global_transform = _path_offset * _curve.sample_baked_with_rotation(_distance, true)
+	global_transform = _segment.global_transform * _segment.get_frame(_segment_distance)

@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/TrackNetwork.gd" id="1_g8ti6"]
+[ext_resource type="Script" path="res://scripts/TrackProfile.gd" id="2_wrrn3"]
+[ext_resource type="Script" path="res://scripts/TrackSegment.gd" id="3_t7sgj"]
+
+[sub_resource type="Resource" id="Resource_bf021"]
+script = ExtResource("2_wrrn3")
+
+[sub_resource type="Curve3D" id="Curve3D_eyg6o"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -10, 0, 0, 0, 0, 0, 9.9999895, 0, 0, -9.9999895, 0, 0, -30, 0, 0, 9.99991, 0, 0, -9.99991, 0, 0, -60, 0, 0, 9.999593, 0, 0, -9.999593, 0, 0, -90, 0, 0, 9.999593, 0, 0, 0, 0, 0, -120),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_a3li3"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0025431314, 0, -5.890528, 0, 0, -120, 1.1491774, 0, 5.777359, -1.1491774, 0, -5.777359, -1.7293243, 0, -137.55814, 2.254168, 0, 5.4423013, -2.254168, 0, -5.4423013, -6.8508453, 0, -154.44151, 3.2726924, 0, 4.897435, -3.2726924, 0, -4.897435, -15.167732, 0, -170.00131, 4.163424, 0, 4.1681924, 0, 0, 0, -26.36039, 0, -183.63962),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_cnsr7"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, -3.5355883, 0, -3.5349524, -26.36039, 0, -183.63962, 3.5354292, 0, 3.5355883, -3.5354292, 0, -3.5355883, -36.96699, 0, -194.24622, 3.5354292, 0, 3.5355883, -3.5354292, 0, -3.5355883, -47.573593, 0, -204.85283, 3.5355883, 0, 3.5355883, -3.5355883, 0, -3.5355883, -58.1802, 0, -215.45943, 3.5362241, 0, 3.5349524, 0, 0, 0, -68.786804, 0, -226.06602),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_nnrnu"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, -5.8924356, 0.0019986664, -5.8924356, -68.786804, 0, -226.06602, 5.8924356, -0.75000024, 5.8924356, -5.8924356, 0.75000024, -5.8924356, -86.46448, 1.25, -243.7437, 5.8924356, -1.0000069, 5.8924356, -5.8924356, 1.0000069, -5.8924356, -104.14215, 4, -261.42136, 5.8927536, -0.75000525, 5.8924356, -5.8927536, 0.75000525, -5.8924356, -121.81982, 6.75, -279.09903, 5.8924356, -0.0019868214, 5.8924356, 0, 0, 0, -139.4975, 8, -296.7767),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_u24y5"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, -4.163106, 0, -4.1681924, -139.4975, 8, -296.7767, 3.2730103, 0, 4.898071, -3.2730103, 0, -4.898071, -150.69016, 8, -310.41498, 2.2538502, 0, 5.4423013, -2.2538502, 0, -5.4423013, -159.00705, 8, -325.9748, 1.1494954, 0, 5.7767234, -1.1494954, 0, -5.7767234, -164.12857, 8, -342.8582, 0.0012715657, 0, 5.8898926, 0, 0, 0, -165.85788, 8, -360.41632),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_6ej2k"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -6.665548, -165.85788, 8, -360.41632, 0, 0, 6.665548, 0, 0, -6.665548, -165.85788, 8, -380.41632, 0, 0, 6.665548, 0, 0, -6.665548, -165.85788, 8, -400.41632, 0, 0, 6.665548, 0, 0, -6.665548, -165.85788, 8, -420.41632, 0, 0, 6.668091, 0, 0, 0, -165.85788, 8, -440.41632),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_lni0n"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.0019868214, -8.333841, -165.85788, 8, -440.41632, 0, 0.75000525, 8.333841, 0, -0.75000525, -8.333841, -165.85788, 6.75, -465.41632, 0, 1.0000069, 8.333841, 0, -1.0000069, -8.333841, -165.85788, 4, -490.41632, 0, 0.75000525, 8.331298, 0, -0.75000525, -8.331298, -165.85788, 1.25, -515.4163, 0, 0.0019868214, 8.331298, 0, 0, 0, -165.85788, 0, -540.4163),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_m0j8d"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -4.9997964, -165.85788, 0, -540.4163, 0, 0, 4.9997964, 0, 0, -4.9997964, -165.85788, 0, -555.4163, 0, 0, 4.9997964, 0, 0, -4.9997964, -165.85788, 0, -570.4163, 0, 0, 4.9997964, 0, 0, -4.9997964, -165.85788, 0, -585.4163, 0, 0, 4.9997964, 0, 0, 0, -165.85788, 0, -600.4163),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_elt1t"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0025431314, -0.0019868214, -7.2733555, -165.85788, 8, -440.41632, -1.5741984, 0.75000525, 7.1004224, 1.5741984, -0.75000525, -7.1004224, -163.48749, 6.75, -462.06027, -3.0733745, 1.0000069, 6.591797, 3.0733745, -1.0000069, -6.591797, -156.48865, 4, -482.67816, -4.4269557, 0.75000024, 5.769094, 4.4269557, -0.75000024, -5.769094, -145.1932, 1.25, -501.29248, -5.5681863, 0.0019986664, 4.6742754, 0, 0, 0, -130.13664, 0, -517.02075),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[sub_resource type="Curve3D" id="Curve3D_my3pc"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 3.8299558, 0, -3.2145183, -130.13664, 0, -517.02075, -3.8302736, 0, 3.211975, 3.8302736, 0, -3.211975, -118.64597, 0, -526.66254, -3.8302736, 0, 3.2145183, 3.8302736, 0, -3.2145183, -107.15531, 0, -536.3044, -3.8299558, 0, 3.211975, 3.8299558, 0, -3.211975, -95.66464, 0, -545.94617, -3.8299558, 0, 3.2145183, 0, 0, 0, -84.17398, 0, -555.588),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+up_vector_enabled = false
+
+[node name="TestNetwork" type="Node3D" unique_id=64969357]
+script = ExtResource("1_g8ti6")
+profile = SubResource("Resource_bf021")
+
+[node name="S01_Start" type="Path3D" parent="." unique_id=996346337]
+curve = SubResource("Curve3D_eyg6o")
+script = ExtResource("3_t7sgj")
+segment_id = &"start"
+display_name = "Прямой участок"
+next_segment_paths = Array[NodePath]([NodePath("../S02_LeftTurn")])
+
+[node name="S02_LeftTurn" type="Path3D" parent="." unique_id=1113229501]
+curve = SubResource("Curve3D_a3li3")
+script = ExtResource("3_t7sgj")
+segment_id = &"left_turn"
+display_name = "Поворот налево"
+next_segment_paths = Array[NodePath]([NodePath("../S03_Straight")])
+
+[node name="S03_Straight" type="Path3D" parent="." unique_id=1019422022]
+curve = SubResource("Curve3D_cnsr7")
+script = ExtResource("3_t7sgj")
+segment_id = &"straight_after_left"
+display_name = "Прямая после поворота"
+next_segment_paths = Array[NodePath]([NodePath("../S04_Climb")])
+
+[node name="S04_Climb" type="Path3D" parent="." unique_id=933575694]
+curve = SubResource("Curve3D_nnrnu")
+script = ExtResource("3_t7sgj")
+segment_id = &"climb"
+display_name = "Подъём"
+next_segment_paths = Array[NodePath]([NodePath("../S05_RightTurn")])
+
+[node name="S05_RightTurn" type="Path3D" parent="." unique_id=2070483255]
+curve = SubResource("Curve3D_u24y5")
+script = ExtResource("3_t7sgj")
+segment_id = &"right_turn"
+display_name = "Поворот направо"
+next_segment_paths = Array[NodePath]([NodePath("../S06_ToJunction")])
+
+[node name="S06_ToJunction" type="Path3D" parent="." unique_id=408415241]
+curve = SubResource("Curve3D_6ej2k")
+script = ExtResource("3_t7sgj")
+segment_id = &"to_junction"
+display_name = "Прямая к развилке"
+next_segment_paths = Array[NodePath]([NodePath("../S07A_Descent"), NodePath("../S07B_CombinedRight")])
+
+[node name="S07A_Descent" type="Path3D" parent="." unique_id=2122023203]
+curve = SubResource("Curve3D_lni0n")
+script = ExtResource("3_t7sgj")
+segment_id = &"descent_left"
+display_name = "Прямо — спуск"
+next_segment_paths = Array[NodePath]([NodePath("../S08A_EndLeft")])
+
+[node name="S08A_EndLeft" type="Path3D" parent="." unique_id=178102115]
+curve = SubResource("Curve3D_m0j8d")
+script = ExtResource("3_t7sgj")
+segment_id = &"end_left"
+display_name = "Тупик левой ветки"
+
+[node name="S07B_CombinedRight" type="Path3D" parent="." unique_id=1293821859]
+curve = SubResource("Curve3D_elt1t")
+script = ExtResource("3_t7sgj")
+segment_id = &"combined_right"
+display_name = "Направо — поворот и спуск"
+next_segment_paths = Array[NodePath]([NodePath("../S08B_EndRight")])
+
+[node name="S08B_EndRight" type="Path3D" parent="." unique_id=1496146249]
+curve = SubResource("Curve3D_my3pc")
+script = ExtResource("3_t7sgj")
+segment_id = &"end_right"
+display_name = "Тупик правой ветки"

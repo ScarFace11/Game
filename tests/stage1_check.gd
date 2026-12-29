@@ -11,7 +11,7 @@ const DT := 1.0 / FPS
 var _failures := 0
 var _main: Node
 var _train: TrainController
-var _path: Path3D
+var _network: TrackNetwork
 var _camera: TrainCamera
 var _hud: Hud
 var _speed_label: Label
@@ -50,15 +50,26 @@ func _action_has_key(action: StringName, keycode: Key) -> bool:
 
 
 func _on_rails() -> bool:
-	var expected: Transform3D = _path.global_transform * _path.curve.sample_baked_with_rotation(_train.distance, true)
+	var segment := _train.current_segment
+	var expected: Transform3D = segment.global_transform * segment.get_frame(_train.segment_distance)
 	return _train.global_position.distance_to(expected.origin) < 0.001 and _train.global_transform.basis.is_equal_approx(expected.basis)
+
+
+## Суммарная длина маршрута по соединениям по умолчанию от стартового сегмента.
+func _default_route_length() -> float:
+	var total := 0.0
+	var segment := _network.get_start_segment()
+	while segment != null:
+		total += segment.get_length()
+		segment = _network.get_active_next(segment)
+	return total
 
 
 func _run() -> void:
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	_train = _main.get_node("Train") as TrainController
-	_path = _main.get_node("TestTrack/TrackPath") as Path3D
+	_network = _main.get_node("TestNetwork") as TrackNetwork
 	_camera = _main.get_node("TrainCamera") as TrainCamera
 	_hud = _main.get_node("HUD") as Hud
 	_speed_label = _hud.get_node("%SpeedLabel") as Label
@@ -269,7 +280,8 @@ func _run() -> void:
 
 	print("--- Конец участка ---")
 	Input.action_press("train_power")
-	var length := _path.curve.get_baked_length()
+	# distance — пройденный путь от старта, поэтому конец маршрута на start_distance меньше.
+	var length := _default_route_length() - _train.start_distance
 	var end_frames := 0
 	var end_rails_ok := true
 	while _train.distance < length - 0.001 and end_frames < int(180.0 * FPS):
@@ -280,7 +292,7 @@ func _run() -> void:
 	_check(absf(_train.distance - length) < 0.001 and _train.speed_mps == 0.0, "На конце участка (%.0f м) поезд остановлен (t=%.1f с)" % [length, end_frames / FPS])
 	_check(end_rails_ok, "На всём пути до конца участка локомотив не сходил с рельсов")
 	await _physics_frames(60)
-	_check(_train.distance == length and _train.speed_mps == 0.0, "У конца участка поезд остаётся на месте даже при нажатом W")
+	_check(absf(_train.distance - length) < 0.001 and _train.speed_mps == 0.0, "У конца участка поезд остаётся на месте даже при нажатом W")
 	_check(_on_rails(), "В конце участка локомотив на рельсах (z=%.1f)" % _train.global_position.z)
 	Input.action_release("train_power")
 	Input.action_release("train_brake")

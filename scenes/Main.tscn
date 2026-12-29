@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/TestTrack.tscn" id="1_jlsqs"]
-[ext_resource type="Script" path="res://scripts/TestTrack.gd" id="2_q8u5g"]
+[ext_resource type="PackedScene" path="res://scenes/TestNetwork.tscn" id="1_jlsqs"]
 [ext_resource type="PackedScene" path="res://scenes/Train.tscn" id="3_lhr70"]
 [ext_resource type="Script" path="res://scripts/TrainController.gd" id="4_wp0k4"]
 [ext_resource type="PackedScene" path="res://scenes/TrainCamera.tscn" id="5_bjd11"]
@@ -29,12 +28,12 @@ transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76
 shadow_enabled = true
 directional_shadow_max_distance = 200.0
 
-[node name="TestTrack" type="Node3D" parent="." unique_id=247838345 instance=ExtResource("1_jlsqs")]
-script = ExtResource("2_q8u5g")
+[node name="TestNetwork" type="Node3D" parent="." unique_id=247838345 instance=ExtResource("1_jlsqs")]
 
-[node name="Train" type="Node3D" parent="." unique_id=228580857 instance=ExtResource("3_lhr70")]
+[node name="Train" type="Node3D" parent="." unique_id=228580857 node_paths=PackedStringArray("network") instance=ExtResource("3_lhr70")]
 script = ExtResource("4_wp0k4")
-track_path = NodePath("../TestTrack/TrackPath")
+network = NodePath("../TestNetwork")
+start_segment_id = &"start"
 
 [node name="TrainCamera" type="Node3D" parent="." unique_id=1126299474 node_paths=PackedStringArray("target") instance=ExtResource("5_bjd11")]
 script = ExtResource("6_qmy6f")

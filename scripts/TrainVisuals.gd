@@ -16,10 +16,11 @@ func _ready() -> void:
 			_wheels.append(child)
 
 
-func _process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if _train == null or wheel_radius <= 0.0:
 		return
 	# Отрицательный угол вокруг X катит колесо вперёд (в сторону -Z).
-	var angle := -_train.speed_mps * delta / wheel_radius
+	# Угол колеса задаётся пройденным путём, а не шагом кадра: не зависит от FPS.
+	var angle := -_train.distance / wheel_radius
 	for wheel in _wheels:
-		wheel.rotate_x(angle)
+		wheel.rotation.x = angle
