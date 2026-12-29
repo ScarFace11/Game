@@ -160,6 +160,10 @@ func _check_network() -> void:
 	await _process_frames(2)
 	var network := main.get_node("TestNetwork") as TrackNetwork
 	var train := main.get_node("Train") as TrainController
+	# Проверка этапа 2 — чистая механика пути: расход угля и нагрев отключены
+	# (они проверяются в stage3_check.gd).
+	train.fuel.set_physics_process(false)
+	train.engine.set_physics_process(false)
 	var camera := main.get_node("TrainCamera") as TrainCamera
 	var hud := main.get_node("HUD") as Hud
 	# Фактический шаг физики (при --fixed-fps 144 физика всё равно идёт с 60 Гц).
@@ -286,6 +290,10 @@ func _run_route_a() -> void:
 	await _process_frames(2)
 	var network := main.get_node("TestNetwork") as TrackNetwork
 	var train := main.get_node("Train") as TrainController
+	# Проверка этапа 2 — чистая механика пути: расход угля и нагрев отключены
+	# (они проверяются в stage3_check.gd).
+	train.fuel.set_physics_process(false)
+	train.engine.set_physics_process(false)
 	var camera := main.get_node("TrainCamera") as TrainCamera
 	var hud := main.get_node("HUD") as Hud
 	var panel := hud.get_node("%JunctionPanel") as PanelContainer
@@ -355,6 +363,10 @@ func _run_route_b() -> void:
 	await _process_frames(2)
 	var network := main.get_node("TestNetwork") as TrackNetwork
 	var train := main.get_node("Train") as TrainController
+	# Проверка этапа 2 — чистая механика пути: расход угля и нагрев отключены
+	# (они проверяются в stage3_check.gd).
+	train.fuel.set_physics_process(false)
+	train.engine.set_physics_process(false)
 	var camera := main.get_node("TrainCamera") as TrainCamera
 	var hud := main.get_node("HUD") as Hud
 	var panel := hud.get_node("%JunctionPanel") as PanelContainer

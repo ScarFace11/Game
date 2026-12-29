@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/TrainController.gd" id="1_426cx"]
 [ext_resource type="Script" path="res://scripts/TrainVisuals.gd" id="2_8tskr"]
+[ext_resource type="Script" path="res://scripts/FuelSystem.gd" id="3_fuel"]
+[ext_resource type="Script" path="res://scripts/EngineSystem.gd" id="4_engine"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ggsvn"]
 albedo_color = Color(0.07, 0.075, 0.08, 1)
@@ -321,8 +323,10 @@ rings = 1
 material = SubResource("StandardMaterial3D_gjrqp")
 size = Vector3(0.06, 0.2, 0.4)
 
-[node name="Train" type="Node3D" unique_id=228580857]
+[node name="Train" type="Node3D" unique_id=228580857 node_paths=PackedStringArray("fuel", "engine")]
 script = ExtResource("1_426cx")
+fuel = NodePath("FuelSystem")
+engine = NodePath("EngineSystem")
 
 [node name="Model" type="Node3D" parent="." unique_id=1693794376]
 script = ExtResource("2_8tskr")
@@ -522,3 +526,9 @@ mesh = SubResource("CylinderMesh_xjfm0")
 [node name="Crank" type="MeshInstance3D" parent="Model/Wheels/WheelRearR" unique_id=513647934]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.3, 0)
 mesh = SubResource("BoxMesh_ov14h")
+
+[node name="FuelSystem" type="Node" parent="." unique_id=520003001]
+script = ExtResource("3_fuel")
+
+[node name="EngineSystem" type="Node" parent="." unique_id=520003002]
+script = ExtResource("4_engine")

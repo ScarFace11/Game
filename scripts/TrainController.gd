@@ -14,6 +14,14 @@ extends Node3D
 ## Начальная позиция вдоль стартового сегмента, м.
 @export var start_distance := 8.0
 
+@export_group("Engine")
+## Топливная система локомотива (необязательна: без неё тяга не ограничена топливом).
+@export var fuel: FuelSystem
+## Система температуры/эффективности двигателя (необязательна).
+@export var engine: EngineSystem
+## Инвентарь игрока (для топливной системы; задаётся в Main.tscn).
+@export var inventory: ResourceInventory
+
 @export_group("Speed")
 ## Максимальная допустимая скорость, км/ч (ограничение скорости).
 @export var max_speed_kmh := 60.0
@@ -39,7 +47,7 @@ extends Node3D
 @export var brake_release_rate := 2.5
 
 var _speed := 0.0
-var _power := 0.0
+var _throttle := 0.0
 var _brake := 0.0
 var _total_distance := 0.0
 var _segment: TrackSegment
@@ -56,10 +64,18 @@ var speed_kmh: float:
 	get:
 		return _speed * 3.6
 
-## Текущая мощность двигателя, 0..1.
+## Текущая мощность двигателя (эффективная тяга), 0..1: положение регулятора,
+## умноженное на эффективность двигателя; 0 при отсутствии топлива.
 var power: float:
 	get:
-		return _power
+		if fuel != null and fuel.is_empty():
+			return 0.0
+		return _throttle * (engine.efficiency if engine != null else 1.0)
+
+## Положение регулятора (нажатие W), 0..1, независимо от топлива и нагрева.
+var throttle: float:
+	get:
+		return _throttle
 
 ## Текущее торможение, 0..1.
 var brake: float:
@@ -126,7 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _update_controls(delta: float) -> void:
 	var throttle_held := Input.is_action_pressed("train_power")
-	_power = move_toward(_power, 1.0 if throttle_held else 0.0, _control_rate(throttle_held, power_build_rate, power_release_rate) * delta)
+	_throttle = move_toward(_throttle, 1.0 if throttle_held else 0.0, _control_rate(throttle_held, power_build_rate, power_release_rate) * delta)
 
 	var brake_held := Input.is_action_pressed("train_brake")
 	_brake = move_toward(_brake, 1.0 if brake_held else 0.0, _control_rate(brake_held, brake_build_rate, brake_release_rate) * delta)
@@ -137,7 +153,7 @@ func _control_rate(held: bool, build_rate: float, release_rate: float) -> float:
 
 
 func _update_speed(delta: float) -> void:
-	var acceleration := _power * max_acceleration
+	var acceleration := power * max_acceleration
 	acceleration -= drag_linear * _speed + drag_quadratic * _speed * _speed
 	acceleration -= _brake * max_brake_deceleration
 	_speed = clampf(_speed + acceleration * delta, 0.0, max_speed_kmh / 3.6)

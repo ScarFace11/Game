@@ -69,6 +69,10 @@ func _run() -> void:
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	_train = _main.get_node("Train") as TrainController
+	# Этап 1 проверяет чистую механику движения: расход угля и нагрев двигателя
+	# отключены (их проверяет stage3_check.gd).
+	_train.fuel.set_physics_process(false)
+	_train.engine.set_physics_process(false)
 	_network = _main.get_node("TestNetwork") as TrackNetwork
 	_camera = _main.get_node("TrainCamera") as TrainCamera
 	_hud = _main.get_node("HUD") as Hud

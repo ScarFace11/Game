@@ -313,15 +313,18 @@ RailwayEvolution/
 
 Архитектура является ориентиром. Фактические реализации должны соответствовать текущему состоянию проекта, а не создавать заранее неиспользуемые системы.
 
-## 10. Текущее состояние проекта (этап 2)
+## 10. Текущее состояние проекта (этап 3)
 
-Реализовано и проверено на этапе 2 (подробности — в `README.md` и `CHANGELOG.md`):
+Реализовано и проверено автопроверками на этапе 3 (подробности — в `README.md` и `CHANGELOG.md`):
 
 | Система | Реализованные компоненты | Файлы |
 |---|---|---|
-| Train System | `TrainController` (движение по сети, W/S, скорость, переходы между сегментами, A/D/E в зоне развилки), `TrainVisuals` (колёса по пройденному пути), `TrainCamera` | `scripts/TrainController.gd`, `scripts/TrainVisuals.gd`, `scripts/TrainCamera.gd`, `scenes/Train.tscn`, `scenes/TrainCamera.tscn` |
-| Railway System | `TrackSegment` (`Path3D` + `Curve3D`), `TrackNetwork` (соединения, проверка стыков, развилки), `TrackProfile`, `TrackBuilder`, `TrackDebugView`; `TrackJunction` пока не выделен в отдельный класс — развилка это сегмент с несколькими исходящими в `TrackNetwork` | `scripts/Track*.gd`, `scenes/TestNetwork.tscn` |
-| Представление | `Hud` (скорость, мощность, тормоз, панель развилки), тестовая сеть из 10 сегментов | `scripts/Hud.gd`, `scenes/Hud.tscn`, `scenes/Main.tscn` |
-| Тесты | `stage1_check.gd`, `stage2_check.gd` (60/30/144 FPS) | `tests/` |
+| Train System | `TrainController` (движение по сети, регулятор `throttle`, эффективная `power` = регулятор × эффективность, 0 без топлива, A/D/E в зоне развилки), `TrainVisuals`, `TrainCamera` | `scripts/TrainController.gd`, `scripts/TrainVisuals.gd`, `scripts/TrainCamera.gd`, `scenes/Train.tscn` |
+| Топливо и двигатель | `FuelSystem` (уголь в инвентаре, расход при `power > 0`, зависимость от мощности, заправка с лимитом), `EngineSystem` (температура, нагрев/охлаждение, порог перегрева, линейное падение эффективности) | `scripts/FuelSystem.gd`, `scripts/EngineSystem.gd`, дочерние узлы `Train.tscn` |
+| Railway System | `TrackSegment` (`Path3D` + `Curve3D`), `TrackNetwork` (соединения, проверка стыков, развилки), `TrackProfile`, `TrackBuilder`, `TrackDebugView` | `scripts/Track*.gd`, `scenes/TestNetwork.tscn` |
+| Ресурсы | `ResourceDefinition` (Resource: id, название, описание, цвет; `.tres`), `ResourceInventory` (количества, лимиты, сигналы), `ResourcePickup` (привязка к сегменту, сбор при приближении, однократность) | `scripts/ResourceDefinition.gd`, `scripts/ResourceInventory.gd`, `scripts/ResourcePickup.gd`, `resources/items/*.tres` |
+| Экономика и заправка | `EconomyManager` (монеты, сигналы), `RouteRewardTracker` (монеты за путь, вехи, завершение; без повторных наград), `RefuelStation` (платная заправка по F в радиусе действия) | `scripts/EconomyManager.gd`, `scripts/RouteRewardTracker.gd`, `scripts/RefuelStation.gd` |
+| Представление | `Hud` (скорость, мощность, тормоз, уголь, температура, предупреждения, монеты, ресурсы, панель развилки, панель заправки, всплывающие уведомления) | `scripts/Hud.gd`, `scenes/Hud.tscn`, `scenes/Main.tscn` |
+| Тесты | `stage1_check.gd`, `stage2_check.gd` (60/30/144 FPS), `stage3_check.gd` | `tests/` |
 
-Ещё не реализованы (следующие этапы): `TrainStats`, `TrainAssembly`, `EngineSystem`, `FuelSystem`, `RouteManager`, `TrackJunction`, экономика и ресурсы, испытания и события, депо и улучшения, исследования, сохранения. Autoload пока не используется.
+Ещё не реализованы (следующие этапы): `TrainStats`, `TrainAssembly`, `LocomotiveConfig`, `RouteManager`, `GameManager`, пауза, `TrackJunction` как отдельный класс (развилка — сегмент с несколькими исходящими в `TrackNetwork`), испытания и события, депо и улучшения, исследования, сохранения. Autoload пока не используется.

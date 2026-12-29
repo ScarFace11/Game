@@ -32,6 +32,20 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_coal"]
+bg_color = Color(0.55, 0.64, 0.76, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_temp"]
+bg_color = Color(0.9, 0.4, 0.26, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_junc"]
 content_margin_left = 18.0
 content_margin_top = 14.0
@@ -56,8 +70,8 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -174.0
-offset_right = 404.0
+offset_top = -330.0
+offset_right = 430.0
 offset_bottom = -24.0
 grow_vertical = 0
 mouse_filter = 2
@@ -96,7 +110,7 @@ show_percentage = false
 
 [node name="PowerValue" type="Label" parent="Panel/Content/PowerRow" unique_id=1559520257]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 0)
+custom_minimum_size = Vector2(68, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.93, 0.95, 0.97, 1)
@@ -109,6 +123,152 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.8, 0.84, 0.88, 1)
 text = "Тормоз: выключен"
+
+[node name="FuelRow" type="HBoxContainer" parent="Panel/Content" unique_id=520010001]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FuelCaption" type="Label" parent="Panel/Content/FuelRow" unique_id=520010002]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.72, 0.77, 0.82, 1)
+text = "Уголь"
+
+[node name="FuelBar" type="ProgressBar" parent="Panel/Content/FuelRow" unique_id=520010003]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 14)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_rwkyw")
+theme_override_styles/fill = SubResource("StyleBoxFlat_coal")
+show_percentage = false
+
+[node name="FuelValue" type="Label" parent="Panel/Content/FuelRow" unique_id=520010004]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.93, 0.95, 0.97, 1)
+text = "0 / 100"
+horizontal_alignment = 2
+
+[node name="TempRow" type="HBoxContainer" parent="Panel/Content" unique_id=520010005]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TempCaption" type="Label" parent="Panel/Content/TempRow" unique_id=520010006]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.72, 0.77, 0.82, 1)
+text = "Температура"
+
+[node name="TempBar" type="ProgressBar" parent="Panel/Content/TempRow" unique_id=520010007]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 14)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_rwkyw")
+theme_override_styles/fill = SubResource("StyleBoxFlat_temp")
+show_percentage = false
+
+[node name="TempValue" type="Label" parent="Panel/Content/TempRow" unique_id=520010008]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.93, 0.95, 0.97, 1)
+text = "20 °C"
+horizontal_alignment = 2
+
+[node name="WarningLabel" type="Label" parent="Panel/Content" unique_id=520010009]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.45, 0.38, 1)
+text = ""
+
+[node name="ResourcesPanel" type="PanelContainer" parent="." unique_id=520010010]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -314.0
+offset_top = -244.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_f1f40")
+
+[node name="Content" type="VBoxContainer" parent="ResourcesPanel" unique_id=520010011]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CoinsLabel" type="Label" parent="ResourcesPanel/Content" unique_id=520010012]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+text = "Монеты: 0"
+
+[node name="ResourceList" type="VBoxContainer" parent="ResourcesPanel/Content" unique_id=520010013]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RefuelPanel" type="PanelContainer" parent="." unique_id=520010020]
+unique_name_in_owner = true
+visible = false
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 464.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_junc")
+
+[node name="Content" type="VBoxContainer" parent="RefuelPanel" unique_id=520010021]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RefuelTitle" type="Label" parent="RefuelPanel/Content" unique_id=520010022]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.93, 0.95, 0.97, 1)
+text = "Заправка углём"
+
+[node name="RefuelText" type="Label" parent="RefuelPanel/Content" unique_id=520010023]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+text = ""
+
+[node name="ToastPanel" type="PanelContainer" parent="." unique_id=520010030]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -484.0
+offset_top = 176.0
+offset_right = -24.0
+offset_bottom = 228.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_junc")
+
+[node name="ToastLabel" type="Label" parent="ToastPanel" unique_id=520010031]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.93, 0.95, 0.97, 1)
+text = ""
+horizontal_alignment = 2
 
 [node name="JunctionPanel" type="PanelContainer" parent="." unique_id=390001001]
 unique_name_in_owner = true

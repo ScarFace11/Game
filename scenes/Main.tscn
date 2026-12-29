@@ -7,6 +7,15 @@
 [ext_resource type="Script" path="res://scripts/TrainCamera.gd" id="6_qmy6f"]
 [ext_resource type="PackedScene" path="res://scenes/Hud.tscn" id="7_mwfav"]
 [ext_resource type="Script" path="res://scripts/Hud.gd" id="8_3p2gp"]
+[ext_resource type="Script" path="res://scripts/ResourceInventory.gd" id="9_inventory"]
+[ext_resource type="Script" path="res://scripts/EconomyManager.gd" id="10_economy"]
+[ext_resource type="Script" path="res://scripts/RouteRewardTracker.gd" id="11_rewards"]
+[ext_resource type="Script" path="res://scripts/ResourcePickup.gd" id="12_pickup"]
+[ext_resource type="Script" path="res://scripts/RefuelStation.gd" id="13_station"]
+[ext_resource type="Resource" path="res://resources/items/coal.tres" id="14_coal"]
+[ext_resource type="Resource" path="res://resources/items/scrap_metal.tres" id="15_scrap"]
+[ext_resource type="Resource" path="res://resources/items/spare_parts.tres" id="16_parts"]
+[ext_resource type="Resource" path="res://resources/items/tech_components.tres" id="17_tech"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cvmbd"]
 
@@ -30,15 +39,167 @@ directional_shadow_max_distance = 200.0
 
 [node name="TestNetwork" type="Node3D" parent="." unique_id=247838345 instance=ExtResource("1_jlsqs")]
 
-[node name="Train" type="Node3D" parent="." unique_id=228580857 node_paths=PackedStringArray("network") instance=ExtResource("3_lhr70")]
+[node name="Inventory" type="Node" parent="." unique_id=520020001]
+script = ExtResource("9_inventory")
+definitions = Array[ResourceDefinition]([ExtResource("14_coal"), ExtResource("15_scrap"), ExtResource("16_parts"), ExtResource("17_tech")])
+
+[node name="Economy" type="Node" parent="." unique_id=520020002]
+script = ExtResource("10_economy")
+
+[node name="Train" type="Node3D" parent="." unique_id=228580857 node_paths=PackedStringArray("network", "inventory", "fuel", "engine") instance=ExtResource("3_lhr70")]
 script = ExtResource("4_wp0k4")
 network = NodePath("../TestNetwork")
 start_segment_id = &"start"
+inventory = NodePath("../Inventory")
+fuel = NodePath("FuelSystem")
+engine = NodePath("EngineSystem")
 
 [node name="TrainCamera" type="Node3D" parent="." unique_id=1126299474 node_paths=PackedStringArray("target") instance=ExtResource("5_bjd11")]
 script = ExtResource("6_qmy6f")
 target = NodePath("../Train")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1165211226 node_paths=PackedStringArray("train") instance=ExtResource("7_mwfav")]
+[node name="Pickups" type="Node3D" parent="." unique_id=520020010]
+
+[node name="PickupStartScrap" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020101]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"start"
+distance_along = 40.0
+lateral_offset = 3.8
+definition = ExtResource("15_scrap")
+amount = 1
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupStartParts" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020102]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"start"
+distance_along = 95.0
+lateral_offset = -3.8
+definition = ExtResource("16_parts")
+amount = 1
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupTurnCoal" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020103]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"left_turn"
+distance_along = 35.0
+lateral_offset = 3.8
+definition = ExtResource("14_coal")
+amount = 3
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupStraightScrap" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020104]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"straight_after_left"
+distance_along = 30.0
+lateral_offset = -3.8
+definition = ExtResource("15_scrap")
+amount = 2
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupClimbCoal" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020105]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"climb"
+distance_along = 50.0
+lateral_offset = 3.8
+definition = ExtResource("14_coal")
+amount = 4
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupRightTurnParts" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020106]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"right_turn"
+distance_along = 35.0
+lateral_offset = 3.8
+definition = ExtResource("16_parts")
+amount = 1
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupJunctionTech" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020107]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"to_junction"
+distance_along = 40.0
+lateral_offset = -3.8
+definition = ExtResource("17_tech")
+amount = 1
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupLeftBranchCoal" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020108]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"descent_left"
+distance_along = 60.0
+lateral_offset = 3.8
+definition = ExtResource("14_coal")
+amount = 3
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupLeftBranchScrap" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020109]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"end_left"
+distance_along = 30.0
+lateral_offset = 3.8
+definition = ExtResource("15_scrap")
+amount = 2
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupRightBranchTech" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020110]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"combined_right"
+distance_along = 60.0
+lateral_offset = -3.8
+definition = ExtResource("17_tech")
+amount = 1
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="PickupRightBranchParts" type="Node3D" parent="Pickups" node_paths=PackedStringArray("network", "inventory", "target") unique_id=520020111]
+script = ExtResource("12_pickup")
+network = NodePath("../../TestNetwork")
+segment_id = &"end_right"
+distance_along = 30.0
+lateral_offset = -3.8
+definition = ExtResource("16_parts")
+amount = 2
+inventory = NodePath("../../Inventory")
+target = NodePath("../../Train")
+
+[node name="RefuelStation" type="Node3D" parent="." node_paths=PackedStringArray("network", "fuel", "economy", "target") unique_id=520020200]
+script = ExtResource("13_station")
+network = NodePath("../TestNetwork")
+segment_id = &"start"
+distance_along = 14.0
+lateral_offset = 6.0
+fuel = NodePath("../Train/FuelSystem")
+economy = NodePath("../Economy")
+target = NodePath("../Train")
+
+[node name="Rewards" type="Node" parent="." node_paths=PackedStringArray("train", "network", "economy") unique_id=520020210]
+script = ExtResource("11_rewards")
+train = NodePath("../Train")
+network = NodePath("../TestNetwork")
+economy = NodePath("../Economy")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1165211226 node_paths=PackedStringArray("train", "inventory", "economy", "station") instance=ExtResource("7_mwfav")]
 script = ExtResource("8_3p2gp")
 train = NodePath("../Train")
+inventory = NodePath("../Inventory")
+economy = NodePath("../Economy")
+station = NodePath("../RefuelStation")

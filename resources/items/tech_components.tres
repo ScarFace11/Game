@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ResourceDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ResourceDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tech_components"
+display_name = "Технологические компоненты"
+description = "Редкий ресурс для продвинутых улучшений."
+color = Color(0.3, 0.85, 0.92, 1)
