@@ -59,7 +59,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _mouse_captured:
 		var motion := event as InputEventMouseMotion
 		_yaw -= motion.relative.x * mouse_sensitivity
-		_pitch -= motion.relative.y * mouse_sensitivity
+		# Инвертированная вертикаль: движение мыши вниз поднимает камеру, вверх — опускает.
+		_pitch += motion.relative.y * mouse_sensitivity
 		_pitch = clampf(_pitch, deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
 	elif event is InputEventMouseButton and event.pressed:
 		var button := event as InputEventMouseButton

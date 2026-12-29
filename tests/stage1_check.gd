@@ -206,21 +206,21 @@ func _run() -> void:
 	var rotated_offset := _camera.global_position - pivot
 	_check(absf(rotated_offset.x) > 0.5 and absf(rotated_offset.length() - _camera.distance) < 0.05, "Мышь вращает камеру вокруг поезда (смещение по X %.2f м)" % rotated_offset.x)
 
-	var pitch_motion := InputEventMouseMotion.new()
-	pitch_motion.relative = Vector2(0.0, -100000.0)
-	_camera._unhandled_input(pitch_motion)
-	await _process_frames(3)
-	var high := _camera.global_position - pivot
-	var high_pitch := rad_to_deg(asin(clampf(high.y / high.length(), -1.0, 1.0)))
-	_check(high_pitch <= _camera.max_pitch_degrees + 0.05 and high_pitch > _camera.max_pitch_degrees - 0.5, "Верхний предел угла камеры: %.1f° (макс %.0f°)" % [high_pitch, _camera.max_pitch_degrees])
+	# Вертикаль инвертирована: мышь вниз поднимает камеру, мышь вверх — опускает.
 	var pitch_down := InputEventMouseMotion.new()
 	pitch_down.relative = Vector2(0.0, 100000.0)
 	_camera._unhandled_input(pitch_down)
 	await _process_frames(3)
+	var high := _camera.global_position - pivot
+	var high_pitch := rad_to_deg(asin(clampf(high.y / high.length(), -1.0, 1.0)))
+	_check(high_pitch <= _camera.max_pitch_degrees + 0.05 and high_pitch > _camera.max_pitch_degrees - 0.5, "Мышь вниз поднимает камеру до предела: %.1f° (макс %.0f°)" % [high_pitch, _camera.max_pitch_degrees])
+	var pitch_up := InputEventMouseMotion.new()
+	pitch_up.relative = Vector2(0.0, -100000.0)
+	_camera._unhandled_input(pitch_up)
+	await _process_frames(3)
 	var low := _camera.global_position - pivot
 	var low_pitch := rad_to_deg(asin(clampf(low.y / low.length(), -1.0, 1.0)))
-	_check(low_pitch >= _camera.min_pitch_degrees - 0.05 and low_pitch < _camera.min_pitch_degrees + 0.5, "Нижний предел угла камеры: %.1f° (мин %.0f°)" % [low_pitch, _camera.min_pitch_degrees])
-	_check(low_pitch >= _camera.min_pitch_degrees - 0.05, "Камера не опускается ниже нижнего предела даже на минимуме (угол %.1f°)" % low_pitch)
+	_check(low_pitch >= _camera.min_pitch_degrees - 0.05 and low_pitch < _camera.min_pitch_degrees + 0.5, "Мышь вверх опускает камеру до предела: %.1f° (мин %.0f°)" % [low_pitch, _camera.min_pitch_degrees])
 
 	var wheel_up := InputEventMouseButton.new()
 	wheel_up.button_index = MOUSE_BUTTON_WHEEL_UP
@@ -250,7 +250,7 @@ func _run() -> void:
 	_camera._unhandled_input(yaw_back)
 	await _process_frames(2)
 	var pitch_back := InputEventMouseMotion.new()
-	pitch_back.relative = Vector2(0.0, -100000.0)
+	pitch_back.relative = Vector2(0.0, 100000.0)
 	_camera._unhandled_input(pitch_back)
 	await _process_frames(3)
 
