@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/TestTrack.gd" id="1_i77jr"]
+
+[sub_resource type="Curve3D" id="Curve3D_pyj88"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -333.33334, 0, 0, 0, 0, 0, 333.33334, 0, 0, 0, 0, 0, -1000),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="TestTrack" type="Node3D" unique_id=247838345]
+script = ExtResource("1_i77jr")
+
+[node name="TrackPath" type="Path3D" parent="." unique_id=1922108419]
+curve = SubResource("Curve3D_pyj88")

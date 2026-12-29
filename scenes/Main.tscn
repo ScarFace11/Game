@@ -1,23 +1,45 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+[ext_resource type="PackedScene" path="res://scenes/TestTrack.tscn" id="1_jlsqs"]
+[ext_resource type="Script" path="res://scripts/TestTrack.gd" id="2_q8u5g"]
+[ext_resource type="PackedScene" path="res://scenes/Train.tscn" id="3_lhr70"]
+[ext_resource type="Script" path="res://scripts/TrainController.gd" id="4_wp0k4"]
+[ext_resource type="PackedScene" path="res://scenes/TrainCamera.tscn" id="5_bjd11"]
+[ext_resource type="Script" path="res://scripts/TrainCamera.gd" id="6_qmy6f"]
+[ext_resource type="PackedScene" path="res://scenes/Hud.tscn" id="7_mwfav"]
+[ext_resource type="Script" path="res://scripts/Hud.gd" id="8_3p2gp"]
 
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_material")
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cvmbd"]
 
-[sub_resource type="Environment" id="environment"]
+[sub_resource type="Sky" id="Sky_ft6cd"]
+sky_material = SubResource("ProceduralSkyMaterial_cvmbd")
+
+[sub_resource type="Environment" id="Environment_bb450"]
 background_mode = 2
-sky = SubResource("sky")
+sky = SubResource("Sky_ft6cd")
 tonemap_mode = 2
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" unique_id=1047448003]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("environment")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1646594173]
+environment = SubResource("Environment_bb450")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.766044, -0.454519, 0.454519, 0, 0.707107, 0.707107, -0.642788, -0.642788, 0.415822, 0, 10, 0)
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=317817218]
+transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
 shadow_enabled = true
+directional_shadow_max_distance = 200.0
 
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 4, 8)
+[node name="TestTrack" type="Node3D" parent="." unique_id=247838345 instance=ExtResource("1_jlsqs")]
+script = ExtResource("2_q8u5g")
+
+[node name="Train" type="Node3D" parent="." unique_id=228580857 instance=ExtResource("3_lhr70")]
+script = ExtResource("4_wp0k4")
+track_path = NodePath("../TestTrack/TrackPath")
+
+[node name="TrainCamera" type="Node3D" parent="." unique_id=1126299474 node_paths=PackedStringArray("target") instance=ExtResource("5_bjd11")]
+script = ExtResource("6_qmy6f")
+target = NodePath("../Train")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1165211226 node_paths=PackedStringArray("train") instance=ExtResource("7_mwfav")]
+script = ExtResource("8_3p2gp")
+train = NodePath("../Train")
