@@ -4,11 +4,19 @@
 [ext_resource type="PackedScene" path="res://scenes/LocomotiveModel.tscn" id="2_model"]
 [ext_resource type="Script" path="res://scripts/FuelSystem.gd" id="3_fuel"]
 [ext_resource type="Script" path="res://scripts/EngineSystem.gd" id="4_engine"]
+[ext_resource type="Script" path="res://scripts/LocomotiveStats.gd" id="5_stats"]
+[ext_resource type="Resource" path="res://resources/trains/steam_locomotive.tres" id="6_config"]
 
-[node name="Train" type="Node3D" unique_id=228580857 node_paths=PackedStringArray("fuel", "engine")]
+[node name="Train" type="Node3D" unique_id=228580857 node_paths=PackedStringArray("fuel", "engine", "stats")]
 script = ExtResource("1_426cx")
 fuel = NodePath("FuelSystem")
 engine = NodePath("EngineSystem")
+stats = NodePath("Stats")
+
+[node name="Stats" type="Node" parent="." unique_id=520003000 node_paths=PackedStringArray("fuel")]
+script = ExtResource("5_stats")
+config = ExtResource("6_config")
+fuel = NodePath("../FuelSystem")
 
 [node name="Model" parent="." unique_id=1693794376 instance=ExtResource("2_model")]
 

@@ -4,7 +4,7 @@
 
 - **Движок:** Godot 4.8 Stable, GDScript, Forward+
 - **Платформа:** Windows PC
-- **Статус:** Этап 5, часть 1 — депо и осмотр локомотива (тестовая сеть из 10 сегментов)
+- **Статус:** Этап 5, часть 2 — характеристики и улучшения локомотива (тестовая сеть из 10 сегментов)
 
 ## Требования
 
@@ -82,7 +82,8 @@
 - **Испытания:** на старте автоматически запускаются 3 испытания (контроль скорости 20–50 км/ч в течение 8 с, экономия топлива — не более 10 ед. угля на 250 м, преодоление подъёма); лимит активных — 4, остальные доступные запускаются по **F6** (следующее по списку). Состояния: доступно / активно / выполнено / провалено. При выходе из диапазона скорости прогресс контроля скорости тает; перерасход угля проваливает экономию; у подъёма, скоростного заезда и аккуратного вождения есть бонусы за качество (без нарушений) и доп. условие (раньше времени / без перегрева).
 - **Случайные события:** не более одного одновременно; генерация проверяется каждые 10 с после 15 с с начала поездки с вероятностью 0,4, но не чаще, чем раз в 150 м пути; один и тот же тип не повторяется подряд; типы можно отключать маской. **F4** принудительно запускает случайное событие в обход вероятности, задержки и дистанции. События: тайник с ресурсами впереди, заброшенный груз на пути, временное испытание, временное ограничение скорости (30 км/ч) и альтернативный маршрут (только реальная ветка развилки). Поезд не телепортируется, скорость не меняется, активные испытания события не проваливают.
 - **Награды:** монеты и ресурсы, обычные и бонусные (за отсутствие нарушений и доп. условие), выдаются через `RewardSystem` → `EconomyManager`/`ResourceInventory`. Повторная выдача одного и того же ключа заблокирована.
-- **Депо:** **M** переключает игровую сцену и депо. Игровая сцена на это время скрыта и остановлена, но не пересоздаётся: монеты, ресурсы, позиция и состояние локомотива сохраняются. В депо локомотив показан той же моделью (`scenes/LocomotiveModel.tscn`), что и в игре; уголь не расходуется, испытания и события не идут. Модернизация и улучшения в эту часть ещё не входят.
+- **Депо:** **M** переключает игровую сцену и депо. Игровая сцена на это время скрыта и остановлена, но не пересоздаётся: монеты, ресурсы, позиция и состояние локомотива сохраняются. В депо локомотив показан той же моделью (`scenes/LocomotiveModel.tscn`), что и в игре; уголь не расходуется, испытания и события не идут. Магазин/UI улучшений в депо ещё не сделан — покупка доступна через `UpgradeManager`.
+- **Улучшения локомотива:** базовые характеристики заданы в `LocomotiveConfig` (`resources/trains/steam_locomotive.tres`), итоговые — в `LocomotiveStats` (`Train/Stats`), откуда их берут движение, топливо, двигатель и HUD. В `resources/upgrades/` 7 улучшений по 5 уровней с растущей ценой в монетах и материалах: форсировка двигателя (+8 % мощности за уровень), модернизация котла (−8 % нагрева, +10 % эффективности котла, +4 °C к порогу и максимуму температуры), расширение бункера (+20 угля), экономия топлива (+10 % эффективности топлива), усиленные тормоза (+12 %), ходовой механизм (+12 %, меньше сопротивление), скоростной ход (+5 км/ч). Покупка проверяет монеты, материалы, максимальный уровень и неизвестный id, списывает ресурсы атомарно и не повторяется при повторном нажатии; после покупки характеристики пересчитываются и сразу действуют в поездке. Увеличение бака не добавляет уголь бесплатно.
 
 ## Автопроверки
 
@@ -102,11 +103,14 @@
 # Этап 5, часть 1: сцена депо, локомотив и освещение, камера с коллизией, переходы «игра ↔ депо» и сохранение состояния сессии
 & 'C:\Users\user\Desktop\AI_Project\tools\godot\Godot_v4.8-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script res://tests/stage5_check.gd
 
+# Этап 5, часть 2: улучшения (.tres), стоимость, атомарная покупка, пересчёт характеристик, влияние на геймплей, сессия
+& 'C:\Users\user\Desktop\AI_Project\tools\godot\Godot_v4.8-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script res://tests/stage5_upgrades_check.gd
+
 # Проверка этапа 2 на другой частоте (30 или 144):
 & 'C:\Users\user\Desktop\AI_Project\tools\godot\Godot_v4.8-stable_win64_console.exe' --headless --path . --fixed-fps 30 --script res://tests/stage2_check.gd -- --fps=30
 ```
 
-`stage1_check.gd` и `stage2_check.gd` отключают расход угля и нагрев двигателя после загрузки `Main.tscn`, чтобы проверять только механику своего этапа; `stage3_check.gd` дополнительно отключает `Challenges` и `Events`; все системы этапа 4 проверяет `stage4_check.gd`; `stage5_check.gd` загружает `Depot.tscn` и `Game.tscn` (сессию) и проверяет переходы в депо и обратно.
+`stage1_check.gd` и `stage2_check.gd` отключают расход угля и нагрев двигателя после загрузки `Main.tscn`, чтобы проверять только механику своего этапа; `stage3_check.gd` дополнительно отключает `Challenges` и `Events`; все системы этапа 4 проверяет `stage4_check.gd`; `stage5_check.gd` загружает `Depot.tscn` и `Game.tscn` (сессию) и проверяет переходы в депо и обратно; `stage5_upgrades_check.gd` проверяет улучшения, атомарность покупки, пересчёт характеристик, влияние на геймплей и сохранение в сессии.
 
 Успех — строка `ИТОГ: все проверки пройдены` и код возврата 0.
 
@@ -117,12 +121,12 @@ game/
 ├── project.godot            настройки проекта, Input Map
 ├── scenes/
 │   ├── Game.tscn            главная сцена сессии: Gameplay (Main) и переключение в депо
-│   ├── Main.tscn            игровая сцена: окружение, сеть, инвентарь, экономика, локомотив, камера,
-│   │                        точки сбора, заправка, награды, испытания, события, HUD
+│   ├── Main.tscn            игровая сцена: окружение, сеть, инвентарь, экономика, менеджер улучшений,
+│   │                        локомотив, камера, точки сбора, заправка, награды, испытания, события, HUD
 │   ├── Depot.tscn           сцена депо: помещение мастерской, путь, локомотив, свет, камера осмотра, UI
 │   ├── LocomotiveModel.tscn общая модель паровоза для Train.tscn и Depot.tscn
 │   ├── TestNetwork.tscn     тестовая сеть из 10 сегментов (TrackNetwork + TrackSegment + Curve3D)
-│   ├── Train.tscn           тестовый паровоз (Model = LocomotiveModel) + FuelSystem + EngineSystem
+│   ├── Train.tscn           тестовый паровоз (Model = LocomotiveModel) + Stats + FuelSystem + EngineSystem
 │   ├── TrainCamera.tscn     камера от третьего лица
 │   └── Hud.tscn             игровой HUD (панель поезда, ресурсы и монеты, развилка, заправка,
 │                            испытания и события, уведомления)
@@ -136,6 +140,12 @@ game/
 │   ├── TrainCamera.gd       орбитальная камера со сглаживанием
 │   ├── FuelSystem.gd        запас угля в инвентаре, расход при работающем двигателе, заправка
 │   ├── EngineSystem.gd      температура, нагрев/охлаждение, перегрев и эффективность
+│   ├── LocomotiveConfig.gd  Resource: базовые характеристики паровоза
+│   ├── LocomotiveStats.gd   единый источник базовых и итоговых характеристик (с учётом улучшений)
+│   ├── UpgradeEffect.gd     Resource: эффект улучшения на характеристику за уровень
+│   ├── UpgradeDefinition.gd Resource: описание, категория, уровни, стоимость и эффекты улучшения
+│   ├── UpgradeProgress.gd   Resource: уровни улучшений игрока
+│   ├── UpgradeManager.gd    покупка улучшений: проверки, атомарное списание, пересчёт характеристик
 │   ├── ResourceDefinition.gd Resource: id, название, описание, цвет ресурса
 │   ├── ResourceInventory.gd инвентарь ресурсов с лимитами и сигналами изменений
 │   ├── ResourcePickup.gd    собираемый предмет на пути (привязка к сегменту, однократный сбор)
@@ -163,11 +173,14 @@ game/
 │   ├── stage2_check.gd      headless-автопроверка этапа 2
 │   ├── stage3_check.gd      headless-автопроверка этапа 3
 │   ├── stage4_check.gd      headless-автопроверка этапа 4
-│   └── stage5_check.gd      headless-автопроверка этапа 5, части 1
+│   ├── stage5_check.gd      headless-автопроверка этапа 5, части 1
+│   └── stage5_upgrades_check.gd headless-автопроверка этапа 5, части 2
 ├── resources/
 │   ├── items/               ResourceDefinition (.tres): coal, scrap_metal, spare_parts, tech_components
 │   ├── challenges/          ChallengeDefinition (.tres): 6 типов испытаний + временное испытание события
-│   └── events/              EventDefinition (.tres): 5 типов случайных событий
+│   ├── events/              EventDefinition (.tres): 5 типов случайных событий
+│   ├── trains/              LocomotiveConfig (.tres): базовые характеристики паровоза
+│   └── upgrades/            UpgradeDefinition (.tres): 7 улучшений локомотива
 ├── assets/                  модели, текстуры, звуки (пока пусто)
 ├── PROJECT_SPEC.md          техническое задание
 ├── AI_RULES.md              правила разработки
@@ -179,7 +192,7 @@ game/
 
 ## Параметры движения
 
-Все параметры — экспортируемые свойства `TrainController` (вкладка Inspector у узла `Train` в `scenes/Main.tscn`):
+Базовые значения хранятся в `LocomotiveConfig` (`resources/trains/steam_locomotive.tres`), итоговые с учётом улучшений — в `LocomotiveStats` (`Train/Stats`) и применяются к компонентам. Экспортируемые свойства ниже остаются запасными значениями (значения по умолчанию совпадают с конфигом) и видны у `TrainController` в `scenes/Main.tscn`:
 
 | Параметр | Значение по умолчанию | Смысл |
 |---|---|---|
@@ -218,7 +231,15 @@ game/
 | `cooling_rate` | 1,2 | охлаждение при нулевой нагрузке, °C/с |
 | `min_efficiency` | 0,5 | эффективность при `max_temperature` |
 
-Нагрузка — положение регулятора, если в баке есть уголь (иначе 0): `dT/dt = heating_rate × load − cooling_rate × (1 − load)`. Выше `overheat_temperature` эффективность линейно падает с 1,0 до `min_efficiency`.
+Нагрузка — положение регулятора, если в баке есть уголь (иначе 0): `dT/dt = heating_rate × load − cooling_rate × (1 − load)`. Выше `overheat_temperature` эффективность линейно падает с 1,0 до `min_efficiency`; множитель `boiler_efficiency` (улучшение котла) ослабляет это падение и ограничивается сверху 1,0.
+
+## Улучшения локомотива
+
+- Определения — `UpgradeDefinition` в `resources/upgrades/*.tres` (7 штук): у каждого `id`, `title`, `description`, `category` (`ENGINE`, `FUEL`, `BRAKES`, `RUNNING_GEAR`), `max_level` (5), `base_coins`, `cost_growth`, `base_resources` (`ResourceStack`) и `effects` (`UpgradeEffect`: `stat`, `per_level`, `mode` — `ADD` или `ADD_PERCENT` от базы). Стоимость уровня `L` (0 — первый) — `max(1, ceil(base × cost_growth^L))`. Новое улучшение добавляется `.tres`-файлом и строкой в `UpgradeManager.definitions` в `scenes/Main.tscn`.
+- `UpgradeManager` (`UpgradeManager`): `get_level`, `get_max_level`, `is_maxed`, `get_next_cost(id)` → `{coins, resources}`, `get_purchase_error(id)` → `unknown / max_level / no_coins / no_materials / unavailable`, `can_purchase`, `purchase(id)` → `{success, reason, level, coins_spent, resources_spent}`, сигналы `changed`, `upgrade_purchased`, `purchase_failed`. Покупка атомарна: сначала все проверки, затем списание монет через `EconomyManager`, материалов через `ResourceInventory`, повышение уровня и пересчёт `LocomotiveStats`; реентерабельный вызов во время покупки возвращает `busy` без списания.
+- Прогресс — `UpgradeProgress` (уровни по `id`), создаётся в памяти сессии; сохранение на диск — этап 8.
+- `LocomotiveStats` (`scripts/LocomotiveStats.gd`): `get_value(stat)`, `get_base_value(stat)`, `get_base_stats()`, `has_base_stat(stat)`, `stats_changed`. Ключи: `engine_power`, `max_speed_kmh`, `allowed_max_speed_kmh`, `effective_max_speed_kmh`, `boiler_efficiency`, `heating_rate`, `cooling_rate`, `overheat_temperature`, `max_temperature`, `overheat_resistance`, `min_efficiency`, `max_coal`, `idle_burn_rate`, `full_power_burn_rate`, `fuel_efficiency`, `coal_consumption`, `current_coal`, `braking_efficiency`, `max_brake_deceleration`, `brake_deceleration`, `brake_build_rate`, `wheel_efficiency`, `drag_linear`, `drag_quadratic`.
+- Базовые множители: `fuel_efficiency` делит `idle_burn_rate` и `full_power_burn_rate`; `braking_efficiency` умножает `max_brake_deceleration` и `brake_build_rate`; `wheel_efficiency` делит `drag_linear` и `drag_quadratic`; `overheat_resistance` прибавляется к `overheat_temperature` и `max_temperature`.
 
 ## Ресурсы, экономика и заправка
 

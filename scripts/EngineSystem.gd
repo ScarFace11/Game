@@ -18,6 +18,8 @@ signal overheat_changed(overheated: bool)
 @export var cooling_rate := 1.2
 ## Минимальная эффективность при максимальной температуре, 0..1.
 @export var min_efficiency := 0.5
+## Множитель эффективности котла: ослабляет падение эффективности при перегреве.
+@export var boiler_efficiency := 1.0
 
 var _temperature := 0.0
 var _overheated := false
@@ -35,13 +37,28 @@ var efficiency: float:
 			return 1.0
 		var span := max_temperature - overheat_temperature
 		if span <= 0.0:
-			return min_efficiency
+			return clampf(min_efficiency * boiler_efficiency, 0.0, 1.0)
 		var t := clampf((_temperature - overheat_temperature) / span, 0.0, 1.0)
-		return lerpf(1.0, min_efficiency, t)
+		return clampf(lerpf(1.0, min_efficiency, t) * boiler_efficiency, 0.0, 1.0)
+
+
+func _apply_stats() -> void:
+	if _train == null or _train.stats == null:
+		return
+	heating_rate = _train.stats.get_value(&"heating_rate")
+	cooling_rate = _train.stats.get_value(&"cooling_rate")
+	overheat_temperature = _train.stats.get_value(&"overheat_temperature")
+	max_temperature = _train.stats.get_value(&"max_temperature")
+	min_efficiency = _train.stats.get_value(&"min_efficiency")
+	boiler_efficiency = _train.stats.get_value(&"boiler_efficiency")
 
 
 func _ready() -> void:
 	_train = get_parent() as TrainController
+	if _train != null and _train.stats != null:
+		if not _train.stats.stats_changed.is_connected(_apply_stats):
+			_train.stats.stats_changed.connect(_apply_stats)
+		_apply_stats()
 	_temperature = ambient_temperature
 	if max_temperature <= overheat_temperature:
 		push_error("EngineSystem: max_temperature должна быть больше overheat_temperature.")

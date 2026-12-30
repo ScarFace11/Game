@@ -23,10 +23,27 @@ var _train: TrainController
 var _burn_accumulator := 0.0
 
 
+func _apply_stats() -> void:
+	if _train == null or _train.stats == null:
+		return
+	max_coal = maxi(roundi(_train.stats.get_value(&"max_coal")), 1)
+	idle_burn_rate = _train.stats.get_value(&"idle_burn_rate")
+	full_power_burn_rate = _train.stats.get_value(&"full_power_burn_rate")
+	if inventory != null:
+		# При увеличении вместимости лимит растёт, а текущий уголь не меняется
+		# и не добавляется: бесплатного топлива нет.
+		inventory.set_cap(&"coal", max_coal)
+		fuel_changed.emit(fuel(), max_coal)
+
+
 func _ready() -> void:
 	_train = get_parent() as TrainController
 	if inventory == null and _train != null:
 		inventory = _train.inventory
+	if _train != null and _train.stats != null:
+		if not _train.stats.stats_changed.is_connected(_apply_stats):
+			_train.stats.stats_changed.connect(_apply_stats)
+		_apply_stats()
 	if inventory == null:
 		push_error("FuelSystem: не задан inventory.")
 		set_physics_process(false)

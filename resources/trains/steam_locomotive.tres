@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LocomotiveConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/LocomotiveConfig.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+engine_power = 0.9
+max_speed_kmh = 60.0
+boiler_efficiency = 1.0
+heating_rate = 1.6
+cooling_rate = 1.2
+overheat_temperature = 90.0
+max_temperature = 120.0
+min_efficiency = 0.5
+overheat_resistance = 0.0
+max_coal = 100
+idle_burn_rate = 0.04
+full_power_burn_rate = 0.32
+fuel_efficiency = 1.0
+braking_efficiency = 1.0
+max_brake_deceleration = 1.8
+brake_build_rate = 1.5
+wheel_efficiency = 1.0
+drag_linear = 0.02
+drag_quadratic = 0.0008
+allowed_max_speed_kmh = 60.0

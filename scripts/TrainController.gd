@@ -21,6 +21,8 @@ extends Node3D
 @export var engine: EngineSystem
 ## Инвентарь игрока (для топливной системы; задаётся в Main.tscn).
 @export var inventory: ResourceInventory
+## Единый источник характеристик (необязателен: без него действуют значения полей ниже).
+@export var stats: LocomotiveStats
 
 @export_group("Speed")
 ## Максимальная допустимая скорость, км/ч (ограничение скорости).
@@ -98,7 +100,23 @@ var segment_distance: float:
 		return _segment_distance
 
 
+func _apply_stats() -> void:
+	if stats == null:
+		return
+	max_acceleration = stats.get_value(&"engine_power")
+	max_speed_kmh = stats.get_value(&"effective_max_speed_kmh")
+	max_brake_deceleration = stats.get_value(&"brake_deceleration")
+	brake_build_rate = stats.get_value(&"brake_build_rate")
+	drag_linear = stats.get_value(&"drag_linear")
+	drag_quadratic = stats.get_value(&"drag_quadratic")
+	_speed = minf(_speed, max_speed_kmh / 3.6)
+
+
 func _ready() -> void:
+	if stats != null:
+		if not stats.stats_changed.is_connected(_apply_stats):
+			stats.stats_changed.connect(_apply_stats)
+		_apply_stats()
 	if network == null:
 		push_error("TrainController: не задана сеть путей (network).")
 		set_physics_process(false)

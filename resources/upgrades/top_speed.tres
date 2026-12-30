@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/UpgradeDefinition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/ResourceStack.gd" id="2_stack"]
+[ext_resource type="Script" path="res://scripts/UpgradeEffect.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="ResourceStack_parts"]
+script = ExtResource("2_stack")
+resource_id = &"spare_parts"
+amount = 2
+
+[sub_resource type="Resource" id="ResourceStack_tech"]
+script = ExtResource("2_stack")
+resource_id = &"tech_components"
+amount = 1
+
+[sub_resource type="Resource" id="UpgradeEffect_engine_speed"]
+script = ExtResource("3_effect")
+stat = &"max_speed_kmh"
+per_level = 5.0
+mode = 0
+
+[sub_resource type="Resource" id="UpgradeEffect_allowed_speed"]
+script = ExtResource("3_effect")
+stat = &"allowed_max_speed_kmh"
+per_level = 5.0
+mode = 0
+
+[resource]
+script = ExtResource("1_def")
+id = &"top_speed"
+title = "Скоростной ход"
+description = "Повышает максимальную скорость двигателя и допустимую скорость ходовой части."
+category = 3
+max_level = 5
+base_coins = 35
+cost_growth = 1.65
+base_resources = Array[ResourceStack]([SubResource("ResourceStack_parts"), SubResource("ResourceStack_tech")])
+effects = Array[UpgradeEffect]([SubResource("UpgradeEffect_engine_speed"), SubResource("UpgradeEffect_allowed_speed")])

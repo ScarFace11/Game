@@ -30,6 +30,14 @@
 [ext_resource type="Resource" path="res://resources/events/temporary_challenge.tres" id="29_ev_temp"]
 [ext_resource type="Resource" path="res://resources/events/speed_limit.tres" id="30_ev_limit"]
 [ext_resource type="Resource" path="res://resources/events/alternative_route.tres" id="31_ev_route"]
+[ext_resource type="Script" path="res://scripts/UpgradeManager.gd" id="32_upgrades"]
+[ext_resource type="Resource" path="res://resources/upgrades/engine_power.tres" id="33_up_engine_power"]
+[ext_resource type="Resource" path="res://resources/upgrades/boiler.tres" id="34_up_boiler"]
+[ext_resource type="Resource" path="res://resources/upgrades/fuel_tank.tres" id="35_up_fuel_tank"]
+[ext_resource type="Resource" path="res://resources/upgrades/fuel_saving.tres" id="36_up_fuel_saving"]
+[ext_resource type="Resource" path="res://resources/upgrades/brakes.tres" id="37_up_brakes"]
+[ext_resource type="Resource" path="res://resources/upgrades/wheels.tres" id="38_up_wheels"]
+[ext_resource type="Resource" path="res://resources/upgrades/top_speed.tres" id="39_up_top_speed"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cvmbd"]
 
@@ -60,13 +68,21 @@ definitions = Array[ResourceDefinition]([ExtResource("14_coal"), ExtResource("15
 [node name="Economy" type="Node" parent="." unique_id=520020002]
 script = ExtResource("10_economy")
 
-[node name="Train" type="Node3D" parent="." unique_id=228580857 node_paths=PackedStringArray("network", "inventory", "fuel", "engine") instance=ExtResource("3_lhr70")]
+[node name="UpgradeManager" type="Node" parent="." unique_id=520020005 node_paths=PackedStringArray("economy", "inventory", "stats")]
+script = ExtResource("32_upgrades")
+economy = NodePath("../Economy")
+inventory = NodePath("../Inventory")
+stats = NodePath("../Train/Stats")
+definitions = Array[UpgradeDefinition]([ExtResource("33_up_engine_power"), ExtResource("34_up_boiler"), ExtResource("35_up_fuel_tank"), ExtResource("36_up_fuel_saving"), ExtResource("37_up_brakes"), ExtResource("38_up_wheels"), ExtResource("39_up_top_speed")])
+
+[node name="Train" type="Node3D" parent="." unique_id=228580857 node_paths=PackedStringArray("network", "inventory", "fuel", "engine", "stats") instance=ExtResource("3_lhr70")]
 script = ExtResource("4_wp0k4")
 network = NodePath("../TestNetwork")
 start_segment_id = &"start"
 inventory = NodePath("../Inventory")
 fuel = NodePath("FuelSystem")
 engine = NodePath("EngineSystem")
+stats = NodePath("Stats")
 
 [node name="TrainCamera" type="Node3D" parent="." unique_id=1126299474 node_paths=PackedStringArray("target") instance=ExtResource("5_bjd11")]
 script = ExtResource("6_qmy6f")
