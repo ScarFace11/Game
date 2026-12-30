@@ -22,9 +22,11 @@ Railway Evolution — 3D-игра о развитии железнодорожн
 ### 2.1. Game Core
 Отвечает за общее состояние игры и координацию игровых процессов.
 
+Реализовано: `GameSession` (`scenes/Game.tscn`) — корневая сессия, которая переключает игровую сцену и депо, не освобождая `Main`/`Gameplay`; экономика, инвентарь и локомотив сохраняют состояние в рамках запуска. Autoload не используется.
+
 Предполагаемые компоненты:
-- GameManager
-- SceneManager (если потребуется)
+- GameManager — режимы «депо / поездка / итоги», меню депо и пауза (следующие части этапа 5);
+- SceneManager (если потребуется).
 
 ### 2.2. Train System
 Отвечает за локомотив и его поведение.
@@ -88,13 +90,12 @@ Railway Evolution — 3D-игра о развитии железнодорожн
 ### 2.6. Depot System
 Отвечает за обслуживание и развитие локомотива.
 
-Компоненты:
-- DepotManager;
-- UpgradeManager;
-- TrainAssembly;
-- UpgradeDefinition.
+Реализовано (этап 5, часть 1):
+- `Depot` (`scripts/Depot.gd`, `scenes/Depot.tscn`) — сцена депо: помещение мастерской, путь через `TrackBuilder` (экспортируемый `track_profile`), локомотив из `scenes/LocomotiveModel.tscn`, освещение, сводка монет и ресурсов, сигнал `exit_requested`;
+- `DepotCamera` (`scripts/DepotCamera.gd`) — орбитальная камера осмотра локомотива: вращение мышью, зум колесом, лимиты угла и дистанции, сглаживание и коллизия по слою физики 1 (стены, пол, потолок, крупные предметы);
+- `GameSession` (`scenes/Game.tscn`) — переключение «игра ↔ депо» без пересоздания `Main`; депо получает ссылки на `EconomyManager` и `ResourceInventory` через `bind_session`.
 
-Улучшения должны влиять на реальные характеристики и внешний вид локомотива.
+Не реализовано (следующие части этапа): `DepotManager`, `UpgradeManager`, `TrainAssembly`, `UpgradeDefinition`. Улучшения должны влиять на реальные характеристики и внешний вид локомотива.
 
 ## 3. Research System — система исследований
 
@@ -320,19 +321,21 @@ RailwayEvolution/
 
 Архитектура является ориентиром. Фактические реализации должны соответствовать текущему состоянию проекта, а не создавать заранее неиспользуемые системы.
 
-## 10. Текущее состояние проекта (этап 4)
+## 10. Текущее состояние проекта (этап 5, часть 1)
 
-Реализовано и проверено автопроверками на этапе 4 (подробности — в `README.md` и `CHANGELOG.md`):
+Реализовано и проверено автопроверками на этапе 5, часть 1 (подробности — в `README.md` и `CHANGELOG.md`):
 
 | Система | Реализованные компоненты | Файлы |
 |---|---|---|
-| Train System | `TrainController` (движение по сети, регулятор `throttle`, эффективная `power` = регулятор × эффективность, 0 без топлива, A/D/E в зоне развилки), `TrainVisuals`, `TrainCamera` | `scripts/TrainController.gd`, `scripts/TrainVisuals.gd`, `scripts/TrainCamera.gd`, `scenes/Train.tscn` |
+| Game Core | `GameSession` — переключение «игра ↔ депо» без пересоздания игровой сцены, сохранение состояния экономики, инвентаря и локомотива в сессии | `scripts/GameSession.gd`, `scenes/Game.tscn` |
+| Train System | `TrainController` (движение по сети, регулятор `throttle`, эффективная `power` = регулятор × эффективность, 0 без топлива, A/D/E в зоне развилки), `TrainVisuals`, `TrainCamera` (`capture_mouse`), общая модель `LocomotiveModel` | `scripts/TrainController.gd`, `scripts/TrainVisuals.gd`, `scripts/TrainCamera.gd`, `scenes/Train.tscn`, `scenes/LocomotiveModel.tscn` |
+| Depot System | `Depot` (мастерская, путь `TrackBuilder`, локомотив, освещение, сводка монет/ресурсов, выход), `DepotCamera` (орбита, зум, лимиты, сглаживание, коллизия) | `scripts/Depot.gd`, `scripts/DepotCamera.gd`, `scenes/Depot.tscn` |
 | Топливо и двигатель | `FuelSystem` (уголь в инвентаре, расход при `power > 0`, зависимость от мощности, заправка с лимитом), `EngineSystem` (температура, нагрев/охлаждение, порог перегрева, линейное падение эффективности) | `scripts/FuelSystem.gd`, `scripts/EngineSystem.gd`, дочерние узлы `Train.tscn` |
 | Railway System | `TrackSegment` (`Path3D` + `Curve3D`), `TrackNetwork` (соединения, проверка стыков, развилки), `TrackProfile`, `TrackBuilder`, `TrackDebugView` | `scripts/Track*.gd`, `scenes/TestNetwork.tscn` |
 | Ресурсы | `ResourceDefinition` (Resource: id, название, описание, цвет; `.tres`), `ResourceInventory` (количества, лимиты, сигналы), `ResourcePickup` (привязка к сегменту, сбор при приближении, однократность) | `scripts/ResourceDefinition.gd`, `scripts/ResourceInventory.gd`, `scripts/ResourcePickup.gd`, `resources/items/*.tres` |
 | Экономика и заправка | `EconomyManager` (монеты, сигналы), `RouteRewardTracker` (монеты за путь, вехи, завершение; без повторных наград), `RefuelStation` (платная заправка по F в радиусе действия) | `scripts/EconomyManager.gd`, `scripts/RouteRewardTracker.gd`, `scripts/RefuelStation.gd` |
 | Испытания и события | `ChallengeManager`, `ChallengeDefinition` + `ChallengeProgress` (6 типов), `EventManager` + `EventDefinition` (5 типов, генерация по вероятности/интервалу/дистанции/маске/маршруту), `RewardSystem` + `ChallengeReward` + `ResourceStack` (единая защищённая выдача наград), `.tres` в `resources/challenges/` и `resources/events/` | `scripts/Challenge*.gd`, `scripts/Event*.gd`, `scripts/RewardSystem.gd`, `scripts/ResourceStack.gd`, `resources/challenges/*.tres`, `resources/events/*.tres` |
 | Представление | `Hud` (скорость, мощность, тормоз, уголь, температура, предупреждения, монеты, ресурсы, панель развилки, панель заправки, панель активных испытаний и события, всплывающие уведомления) | `scripts/Hud.gd`, `scenes/Hud.tscn`, `scenes/Main.tscn` |
-| Тесты | `stage1_check.gd`, `stage2_check.gd` (60/30/144 FPS), `stage3_check.gd`, `stage4_check.gd` | `tests/` |
+| Тесты | `stage1_check.gd`, `stage2_check.gd` (60/30/144 FPS), `stage3_check.gd`, `stage4_check.gd`, `stage5_check.gd` | `tests/` |
 
-Ещё не реализованы (следующие этапы): `TrainStats`, `TrainAssembly`, `LocomotiveConfig`, `RouteManager`, `GameManager`, пауза, `TrackJunction` как отдельный класс (развилка — сегмент с несколькими исходящими в `TrackNetwork`), депо и улучшения, исследования, сохранения. Autoload пока не используется.
+Ещё не реализованы (следующие части и этапы): модернизация и улучшения депо (часть 2 этапа 5), `DepotManager`, `UpgradeManager`, `TrainStats`, `TrainAssembly`, `LocomotiveConfig`, `RouteManager`, `GameManager`, пауза, `TrackJunction` как отдельный класс (развилка — сегмент с несколькими исходящими в `TrackNetwork`), исследования, сохранения. Autoload пока не используется.

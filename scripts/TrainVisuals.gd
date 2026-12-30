@@ -11,6 +11,9 @@ var _wheels: Array[Node3D] = []
 
 func _ready() -> void:
 	_train = get_parent() as TrainController
+	if _train == null:
+		# Модель используется как витрина в депо: вращать колёса не от чего.
+		set_physics_process(false)
 	for child in $Wheels.get_children():
 		if child is Node3D:
 			_wheels.append(child)

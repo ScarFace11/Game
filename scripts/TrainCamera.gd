@@ -75,6 +75,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_mouse_captured(false)
 
 
+## Возвращает захват мыши после выхода из депо или другого освобождения курсора.
+func capture_mouse() -> void:
+	_set_mouse_captured(true)
+
+
 ## Собственный флаг нужен, потому что в headless-режиме Input.mouse_mode не меняется.
 func _set_mouse_captured(captured: bool) -> void:
 	_mouse_captured = captured
