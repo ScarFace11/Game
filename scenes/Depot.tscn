@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/TrackSegment.gd" id="3_nvgqf"]
 [ext_resource type="PackedScene" path="res://scenes/LocomotiveModel.tscn" id="4_lx4s1"]
 [ext_resource type="Script" path="res://scripts/DepotCamera.gd" id="6_tjkej"]
+[ext_resource type="Script" path="res://scripts/DepotUI.gd" id="7_depot_ui"]
 
 [sub_resource type="Resource" id="Resource_myfp1"]
 script = ExtResource("2_y36ey")
@@ -309,6 +310,41 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stats"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.05, 0.06, 0.08, 0.64)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.08)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toast"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.075, 0.1, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_tabs"]
+allow_unpress = false
 
 [node name="Depot" type="Node3D" unique_id=575952009]
 script = ExtResource("1_6rfxn")
@@ -1199,14 +1235,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("7_depot_ui")
 
 [node name="InfoPanel" type="PanelContainer" parent="DepotUI/Root" unique_id=1057642062]
 layout_mode = 0
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 424.0
-offset_bottom = 214.0
-mouse_filter = 2
+offset_bottom = 284.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_ykw6p")
 
 [node name="Content" type="VBoxContainer" parent="DepotUI/Root/InfoPanel" unique_id=309183831]
@@ -1224,7 +1260,14 @@ text = "ДЕПО"
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.72, 0.77, 0.82, 1)
-text = "Осмотр локомотива"
+text = "Осмотр и модернизация локомотива"
+
+[node name="LocomotiveName" type="Label" parent="DepotUI/Root/InfoPanel/Content" unique_id=1128787401]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.96, 0.88, 0.7, 1)
+text = "Локомотив"
 
 [node name="CoinsLabel" type="Label" parent="DepotUI/Root/InfoPanel/Content" unique_id=1128787432]
 unique_name_in_owner = true
@@ -1239,6 +1282,57 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 text = "Ресурсы: —"
+autowrap_mode = 3
+
+[node name="StatsPanel" type="PanelContainer" parent="DepotUI/Root" unique_id=1128787402]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 296.0
+offset_right = 424.0
+offset_bottom = 560.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_stats")
+
+[node name="Content" type="VBoxContainer" parent="DepotUI/Root/StatsPanel" unique_id=1128787403]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="DepotUI/Root/StatsPanel/Content" unique_id=1128787404]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.95, 0.76, 0.35, 1)
+text = "ХАРАКТЕРИСТИКИ"
+
+[node name="StatsGrid" type="GridContainer" parent="DepotUI/Root/StatsPanel/Content" unique_id=1128787405]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="ToastPanel" type="PanelContainer" parent="DepotUI/Root" unique_id=1128787406]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 14.0
+offset_right = 200.0
+offset_bottom = 78.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_toast")
+
+[node name="ToastLabel" type="Label" parent="DepotUI/Root/ToastPanel" unique_id=1128787407]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.78, 0.92, 0.72, 1)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="ExitButton" type="Button" parent="DepotUI/Root" unique_id=362317740]
@@ -1261,6 +1355,88 @@ theme_override_colors/font_hover_color = Color(0.06, 0.07, 0.09, 1)
 theme_override_font_sizes/font_size = 16
 text = "Выйти в игру (M)"
 
+[node name="UpgradePanel" type="PanelContainer" parent="DepotUI/Root" unique_id=1128787410]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -608.0
+offset_top = 96.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ykw6p")
+
+[node name="Content" type="VBoxContainer" parent="DepotUI/Root/UpgradePanel" unique_id=1128787411]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="Label" parent="DepotUI/Root/UpgradePanel/Content" unique_id=1128787412]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.95, 0.96, 0.98, 1)
+text = "УЛУЧШЕНИЯ"
+
+[node name="Tabs" type="HBoxContainer" parent="DepotUI/Root/UpgradePanel/Content" unique_id=1128787413]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TabEngine" type="Button" parent="DepotUI/Root/UpgradePanel/Content/Tabs" unique_id=1128787414]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Двигатель"
+
+[node name="TabFuel" type="Button" parent="DepotUI/Root/UpgradePanel/Content/Tabs" unique_id=1128787415]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Топливная система"
+
+[node name="TabBrakes" type="Button" parent="DepotUI/Root/UpgradePanel/Content/Tabs" unique_id=1128787416]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Тормозная система"
+
+[node name="TabRunningGear" type="Button" parent="DepotUI/Root/UpgradePanel/Content/Tabs" unique_id=1128787417]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Ходовая часть"
+
+[node name="CardScroll" type="ScrollContainer" parent="DepotUI/Root/UpgradePanel/Content" unique_id=1128787418]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CardList" type="VBoxContainer" parent="DepotUI/Root/UpgradePanel/Content/CardScroll" unique_id=1128787419]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
 [node name="HintPanel" type="PanelContainer" parent="DepotUI/Root" unique_id=1573869227]
 layout_mode = 0
 anchor_top = 1.0
@@ -1270,12 +1446,11 @@ offset_top = -62.0
 offset_right = 704.0
 offset_bottom = -24.0
 grow_vertical = 0
-mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_kbcwr")
 
 [node name="HintLabel" type="Label" parent="DepotUI/Root/HintPanel" unique_id=1173700067]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.75, 0.8, 0.86, 1)
-text = "Мышь — вращение · колесо — приближение · Esc — курсор · M — выход в игру"
+text = "Мышь — вращение · колесо — приближение · Esc — курсор для интерфейса · M — выход в игру"
 vertical_alignment = 1

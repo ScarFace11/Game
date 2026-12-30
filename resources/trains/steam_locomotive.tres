@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_config")
+display_name = "Старый паровоз"
 engine_power = 0.9
 max_speed_kmh = 60.0
 boiler_efficiency = 1.0

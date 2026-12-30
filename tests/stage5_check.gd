@@ -318,25 +318,38 @@ func _check_depot_scene() -> void:
 		_check(omnis_ok and side_left and side_right and side_front and side_back and top_light,
 			"Заполняющий свет окружает локомотив слева, справа, спереди, сзади и сверху (%d источников)" % omnis.size())
 
-	# Интерфейс не перехватывает мышь и не закрывает центр экрана.
+	# Интерфейс депо: интерактивные панели по краям, центр обзора свободен,
+	# фон пропускает мышь к камере.
 	var coins_label := depot.get_node_or_null("%CoinsLabel") as Label
 	var resources_label := depot.get_node_or_null("%ResourcesLabel") as Label
 	var exit_button := depot.get_node_or_null("%ExitButton") as Button
 	_check(coins_label != null and resources_label != null and exit_button != null,
 		"Интерфейс депо: сводка монет/ресурсов и кнопка выхода")
-	if exit_button != null:
+	var ui_root := depot.get_node_or_null("DepotUI/Root") as DepotUI
+	var loco_name := depot.get_node_or_null("%LocomotiveName") as Label
+	var stats_grid := depot.get_node_or_null("%StatsGrid") as GridContainer
+	var tab_buttons := [
+		depot.get_node_or_null("%TabEngine"), depot.get_node_or_null("%TabFuel"),
+		depot.get_node_or_null("%TabBrakes"), depot.get_node_or_null("%TabRunningGear"),
+	]
+	_check(ui_root != null and loco_name != null and stats_grid != null
+		and depot.get_node_or_null("%CardList") != null and tab_buttons.all(func(b): return b is Button),
+		"Интерфейс депо: панель локомотива, характеристики, 4 вкладки категорий и список карточек")
+	if ui_root != null and exit_button != null:
+		_check(stats_grid.get_child_count() == 18 and loco_name.text == "Локомотив",
+			"Панель характеристик показывает 9 строк, название локомотива по умолчанию задано")
 		var blocking: Array = []
+		var center := Vector2(640, 360)
+		var center_covered := false
 		for child in depot.find_children("*", "Control", true, false):
 			var control := child as Control
-			if control.mouse_filter != Control.MOUSE_FILTER_IGNORE:
-				blocking.append(control)
-		_check(blocking.size() == 1 and blocking[0] == exit_button,
-			"Мышь не перехватывается панелями депо (активен только элемент выхода)")
-		var center := Vector2(640, 360)
-		_check(not exit_button.get_global_rect().has_point(center)
-			and not (coins_label.get_parent().get_parent() as Control).get_global_rect().has_point(center)
-			and not (depot.get_node("DepotUI/Root/HintPanel") as Control).get_global_rect().has_point(center),
-			"Панели интерфейса не перекрывают центр обзора локомотива")
+			if not control.is_visible_in_tree() or control.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+				continue
+			blocking.append(control)
+			if control.get_global_rect().has_point(center):
+				center_covered = true
+		_check(ui_root.mouse_filter == Control.MOUSE_FILTER_IGNORE and blocking.size() >= 5 and not center_covered,
+			"Интерактивный UI депо не перекрывает центр обзора (%d активных элементов), фон пропускает мышь к камере" % blocking.size())
 	_check(coins_label != null and coins_label.text == "Монеты: —" and resources_label != null and resources_label.text == "Ресурсы: —",
 		"Без привязки к сессии сводка показывает прочерки")
 

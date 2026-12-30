@@ -74,6 +74,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw_target_add(-motion.relative.x * mouse_sensitivity, motion.relative.y * mouse_sensitivity)
 	elif event is InputEventMouseButton and event.pressed:
 		var button := event as InputEventMouseButton
+		# Пока курсор виден и находится над интерфейсом, камера не реагирует
+		# на колесо и клики (страховка на случай, если событие не поглощено GUI).
+		if not _mouse_captured and _is_pointer_over_ui():
+			return
 		if button.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_target_distance = clampf(_target_distance - zoom_step, min_distance, max_distance)
 		elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -82,6 +86,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_mouse_captured(true)
 	elif event.is_action_pressed("ui_cancel"):
 		_set_mouse_captured(false)
+
+
+func _is_pointer_over_ui() -> bool:
+	var viewport := get_viewport()
+	if viewport == null:
+		return false
+	var hovered := viewport.gui_get_hovered_control()
+	return hovered != null and hovered.mouse_filter != Control.MOUSE_FILTER_IGNORE
 
 
 func _yaw_target_add(yaw_delta: float, pitch_delta: float) -> void:

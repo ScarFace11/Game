@@ -73,14 +73,37 @@ func has_base_stat(stat: StringName) -> bool:
 
 ## Пересчитывает итоговые характеристики из базы и текущих уровней улучшений.
 func recalculate() -> void:
-	var base := get_base_stats()
-	if base.is_empty():
+	if get_base_stats().is_empty():
 		push_error("LocomotiveStats: не задан config.")
 		return
+	_final = _compute({})
+	stats_changed.emit()
+
+
+## Характеристики, которые получились бы при покупке следующего уровня улучшения
+## (без изменения текущего состояния и без сигнала stats_changed).
+func preview_next_level(upgrade_id: StringName) -> Dictionary:
+	if get_base_stats().is_empty() or _upgrades == null:
+		return get_values()
+	var definition := _upgrades.get_definition(upgrade_id)
+	if definition == null:
+		return get_values()
+	var level := _upgrades.get_level(upgrade_id)
+	if level >= definition.max_level:
+		return get_values()
+	return _compute({upgrade_id: level + 1})
+
+
+## Итоговые характеристики для текущих уровней с точечными заменами level_overrides.
+func _compute(level_overrides: Dictionary) -> Dictionary:
+	var base := get_base_stats()
 	var v := base.duplicate()
 	if _upgrades != null:
 		for definition in _upgrades.get_definitions():
-			var level := _upgrades.get_level(definition.id)
+			if definition == null:
+				continue
+			var level := int(level_overrides.get(definition.id, _upgrades.get_level(definition.id)))
+			level = clampi(level, 0, definition.max_level)
 			if level <= 0:
 				continue
 			for effect in definition.effects:
@@ -111,8 +134,7 @@ func recalculate() -> void:
 	v[&"max_speed_kmh"] = maxf(float(v[&"max_speed_kmh"]), 0.0)
 	v[&"allowed_max_speed_kmh"] = maxf(float(v[&"allowed_max_speed_kmh"]), 0.0)
 	v[&"effective_max_speed_kmh"] = minf(float(v[&"max_speed_kmh"]), float(v[&"allowed_max_speed_kmh"]))
-	_final = v
-	stats_changed.emit()
+	return v
 
 
 ## Итоговое значение характеристики (current_coal читается из топливной системы).
