@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/TrainVisuals.gd" id="1_visuals"]
+[ext_resource type="Script" path="res://scripts/UpgradeVisualController.gd" id="2_upgrade_visuals"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ggsvn"]
 albedo_color = Color(0.07, 0.075, 0.08, 1)
@@ -322,6 +323,9 @@ size = Vector3(0.06, 0.2, 0.4)
 
 [node name="LocomotiveModel" type="Node3D" unique_id=1693794376]
 script = ExtResource("1_visuals")
+
+[node name="UpgradeVisuals" type="Node3D" parent="." unique_id=1938475621]
+script = ExtResource("2_upgrade_visuals")
 
 [node name="Frame" type="MeshInstance3D" parent="." unique_id=1647335437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.1)

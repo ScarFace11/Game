@@ -117,6 +117,9 @@ func _ready() -> void:
 		if not stats.stats_changed.is_connected(_apply_stats):
 			stats.stats_changed.connect(_apply_stats)
 		_apply_stats()
+		var visuals := get_node_or_null("Model/UpgradeVisuals") as UpgradeVisualController
+		if visuals != null:
+			visuals.bind_upgrades(stats.get_upgrade_manager())
 	if network == null:
 		push_error("TrainController: не задана сеть путей (network).")
 		set_physics_process(false)

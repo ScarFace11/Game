@@ -49,7 +49,9 @@ func enter_depot() -> void:
 	_world_env.environment = null
 	_depot = DEPOT_SCENE.instantiate() as Depot
 	_depot.name = "Depot"
-	_depot.bind_session(_gameplay.get_node("Economy") as EconomyManager, _gameplay.get_node("Inventory") as ResourceInventory)
+	_depot.bind_session(_gameplay.get_node("Economy") as EconomyManager,
+		_gameplay.get_node("Inventory") as ResourceInventory,
+		_gameplay.get_node("UpgradeManager") as UpgradeManager)
 	_depot.exit_requested.connect(exit_depot)
 	add_child(_depot)
 

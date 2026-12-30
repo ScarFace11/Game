@@ -39,7 +39,8 @@ Railway Evolution — 3D-игра о развитии железнодорожн
 - TrainAssembly — установленные компоненты (следующие части этапа);
 - TrainCamera — камера;
 - EngineSystem — работа и состояние двигателя; применяет характеристики из `LocomotiveStats`;
-- FuelSystem — расход топлива; применяет характеристики из `LocomotiveStats`.
+- FuelSystem — расход топлива; применяет характеристики из `LocomotiveStats`;
+- UpgradeVisualController — визуальные улучшения модели (`Model/UpgradeVisuals`): читает уровни `UpgradeManager` по сигналу `changed` и применяет их к общей модели в поездке и депо, не храня собственный прогресс.
 
 Движение должно оставаться независимым от экономики, интерфейса и исследований. Компоненты не хранят собственные итоговые характеристики: они подписываются на `LocomotiveStats.stats_changed`, а экспортируемые поля служат запасными значениями для сцены без `Stats`.
 
@@ -105,7 +106,11 @@ Railway Evolution — 3D-игра о развитии железнодорожн
 - `UpgradeProgress` (`scripts/UpgradeProgress.gd`) — уровни игрока по id (в памяти сессии; сохранение — этап 8);
 - `UpgradeManager` (`scripts/UpgradeManager.gd`, узел `Main/UpgradeManager`) — каталог определений, стоимость следующего уровня, проверки (неизвестный id, максимум, монеты, материалы), атомарная покупка через `EconomyManager` и `ResourceInventory` с откатом при сбое, защита от повторного списания при реентерабельном вызове, сигналы `changed`/`upgrade_purchased`/`purchase_failed`. Новое улучшение добавляется `.tres`-файлом и строкой в `definitions`.
 
-Не реализовано (следующие части этапа): `DepotManager`, `TrainAssembly`, магазин/UI улучшений в депо, визуальная замена деталей. Улучшения уже влияют на реальные характеристики локомотива в поездке.
+Реализовано (этап 5, часть 3) — визуальная модернизация:
+- `UpgradeVisualController` (`scripts/UpgradeVisualController.gd`, узел `UpgradeVisuals` в `scenes/LocomotiveModel.tscn`) — применяет уровни `UpgradeManager` к общей модели: двигатель (паропроводы), котёл (бандажи), топливная система (боковые баки), экономия топлива (экономайзер на трубе), тормоза (башмаки, цилиндры, тяги), ходовая часть (бандажи, ступицы, противовесы на колёсах; буксы и рессоры на раме), скоростной ход (обтекатели). Компонент пересобирается только при смене уровня, без дублей; меши и материалы переиспользуются.
+- Единый источник уровней — `UpgradeManager`; в поездке контроллер привязывает `TrainController` через `LocomotiveStats.get_upgrade_manager()`, в депо — `Depot.bind_session(..., upgrades)` (менеджер передаёт `GameSession`). Покупка улучшения обновляет вид и в поездке, и в открытом депо.
+
+Не реализовано (следующие части этапа): `DepotManager`, `TrainAssembly`, магазин/UI улучшений в депо. Улучшения уже влияют на характеристики и внешний вид локомотива.
 
 ## 3. Research System — система исследований
 
@@ -331,15 +336,15 @@ RailwayEvolution/
 
 Архитектура является ориентиром. Фактические реализации должны соответствовать текущему состоянию проекта, а не создавать заранее неиспользуемые системы.
 
-## 10. Текущее состояние проекта (этап 5, часть 2)
+## 10. Текущее состояние проекта (этап 5, часть 3)
 
-Реализовано и проверено автопроверками на этапе 5, часть 2 (подробности — в `README.md` и `CHANGELOG.md`):
+Реализовано и проверено автопроверками на этапе 5, часть 3 (подробности — в `README.md` и `CHANGELOG.md`):
 
 | Система | Реализованные компоненты | Файлы |
 |---|---|---|
 | Game Core | `GameSession` — переключение «игра ↔ депо» без пересоздания игровой сцены, сохранение состояния экономики, инвентаря и локомотива в сессии | `scripts/GameSession.gd`, `scenes/Game.tscn` |
-| Train System | `TrainController` (движение по сети, регулятор `throttle`, эффективная `power` = регулятор × эффективность, 0 без топлива, A/D/E в зоне развилки), `LocomotiveConfig` (базовые характеристики), `LocomotiveStats` (единый источник итоговых характеристик и `stats_changed`), `TrainVisuals`, `TrainCamera` (`capture_mouse`), общая модель `LocomotiveModel` | `scripts/TrainController.gd`, `scripts/LocomotiveConfig.gd`, `scripts/LocomotiveStats.gd`, `scripts/TrainVisuals.gd`, `scripts/TrainCamera.gd`, `resources/trains/steam_locomotive.tres`, `scenes/Train.tscn`, `scenes/LocomotiveModel.tscn` |
-| Depot System | `Depot` (мастерская, путь `TrackBuilder`, локомотив, освещение, сводка монет/ресурсов, выход), `DepotCamera` (орбита, зум, лимиты, сглаживание, коллизия) | `scripts/Depot.gd`, `scripts/DepotCamera.gd`, `scenes/Depot.tscn` |
+| Train System | `TrainController` (движение по сети, регулятор `throttle`, эффективная `power` = регулятор × эффективность, 0 без топлива, A/D/E в зоне развилки), `LocomotiveConfig` (базовые характеристики), `LocomotiveStats` (единый источник итоговых характеристик и `stats_changed`), `UpgradeVisualController` (визуальные улучшения модели по уровням `UpgradeManager`), `TrainVisuals`, `TrainCamera` (`capture_mouse`), общая модель `LocomotiveModel` | `scripts/TrainController.gd`, `scripts/LocomotiveConfig.gd`, `scripts/LocomotiveStats.gd`, `scripts/UpgradeVisualController.gd`, `scripts/TrainVisuals.gd`, `scripts/TrainCamera.gd`, `resources/trains/steam_locomotive.tres`, `scenes/Train.tscn`, `scenes/LocomotiveModel.tscn` |
+| Depot System | `Depot` (мастерская, путь `TrackBuilder`, локомотив, освещение, сводка монет/ресурсов, выход, привязка визуальных улучшений через `bind_session`), `DepotCamera` (орбита, зум, лимиты, сглаживание, коллизия) | `scripts/Depot.gd`, `scripts/DepotCamera.gd`, `scenes/Depot.tscn` |
 | Улучшения | `UpgradeEffect`, `UpgradeDefinition` (7 `.tres` в `resources/upgrades/`), `UpgradeProgress`, `UpgradeManager` (атомарная покупка за монеты и материалы, растущая цена, максимум, защита от повторного списания, пересчёт `LocomotiveStats`) | `scripts/Upgrade*.gd`, `resources/upgrades/*.tres`, `scenes/Main.tscn` |
 | Топливо и двигатель | `FuelSystem` (уголь в инвентаре, расход при `power > 0`, зависимость от мощности, заправка с лимитом, применение характеристик из `LocomotiveStats`), `EngineSystem` (температура, нагрев/охлаждение, порог перегрева, линейное падение эффективности с множителем котла, применение характеристик) | `scripts/FuelSystem.gd`, `scripts/EngineSystem.gd`, дочерние узлы `Train.tscn` |
 | Railway System | `TrackSegment` (`Path3D` + `Curve3D`), `TrackNetwork` (соединения, проверка стыков, развилки), `TrackProfile`, `TrackBuilder`, `TrackDebugView` | `scripts/Track*.gd`, `scenes/TestNetwork.tscn` |
@@ -347,6 +352,6 @@ RailwayEvolution/
 | Экономика и заправка | `EconomyManager` (монеты, сигналы), `RouteRewardTracker` (монеты за путь, вехи, завершение; без повторных наград), `RefuelStation` (платная заправка по F в радиусе действия) | `scripts/EconomyManager.gd`, `scripts/RouteRewardTracker.gd`, `scripts/RefuelStation.gd` |
 | Испытания и события | `ChallengeManager`, `ChallengeDefinition` + `ChallengeProgress` (6 типов), `EventManager` + `EventDefinition` (5 типов, генерация по вероятности/интервалу/дистанции/маске/маршруту), `RewardSystem` + `ChallengeReward` + `ResourceStack` (единая защищённая выдача наград), `.tres` в `resources/challenges/` и `resources/events/` | `scripts/Challenge*.gd`, `scripts/Event*.gd`, `scripts/RewardSystem.gd`, `scripts/ResourceStack.gd`, `resources/challenges/*.tres`, `resources/events/*.tres` |
 | Представление | `Hud` (скорость, мощность, тормоз, уголь, температура, предупреждения, монеты, ресурсы, панель развилки, панель заправки, панель активных испытаний и события, всплывающие уведомления) | `scripts/Hud.gd`, `scenes/Hud.tscn`, `scenes/Main.tscn` |
-| Тесты | `stage1_check.gd`, `stage2_check.gd` (60/30/144 FPS), `stage3_check.gd`, `stage4_check.gd`, `stage5_check.gd`, `stage5_upgrades_check.gd` | `tests/` |
+| Тесты | `stage1_check.gd`, `stage2_check.gd` (60/30/144 FPS), `stage3_check.gd`, `stage4_check.gd`, `stage5_check.gd`, `stage5_upgrades_check.gd`, `stage5_visuals_check.gd` | `tests/` |
 
 Ещё не реализованы (следующие части и этапы): `DepotManager`, магазин/UI улучшений и `TrainAssembly`, `RouteManager`, `GameManager`, пауза, `TrackJunction` как отдельный класс (развилка — сегмент с несколькими исходящими в `TrackNetwork`), исследования, сохранения. Autoload пока не используется.

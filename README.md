@@ -4,7 +4,7 @@
 
 - **Движок:** Godot 4.8 Stable, GDScript, Forward+
 - **Платформа:** Windows PC
-- **Статус:** Этап 5, часть 2 — характеристики и улучшения локомотива (тестовая сеть из 10 сегментов)
+- **Статус:** Этап 5, часть 3 — визуальная модернизация локомотива (тестовая сеть из 10 сегментов)
 
 ## Требования
 
@@ -84,6 +84,7 @@
 - **Награды:** монеты и ресурсы, обычные и бонусные (за отсутствие нарушений и доп. условие), выдаются через `RewardSystem` → `EconomyManager`/`ResourceInventory`. Повторная выдача одного и того же ключа заблокирована.
 - **Депо:** **M** переключает игровую сцену и депо. Игровая сцена на это время скрыта и остановлена, но не пересоздаётся: монеты, ресурсы, позиция и состояние локомотива сохраняются. В депо локомотив показан той же моделью (`scenes/LocomotiveModel.tscn`), что и в игре; уголь не расходуется, испытания и события не идут. Магазин/UI улучшений в депо ещё не сделан — покупка доступна через `UpgradeManager`.
 - **Улучшения локомотива:** базовые характеристики заданы в `LocomotiveConfig` (`resources/trains/steam_locomotive.tres`), итоговые — в `LocomotiveStats` (`Train/Stats`), откуда их берут движение, топливо, двигатель и HUD. В `resources/upgrades/` 7 улучшений по 5 уровней с растущей ценой в монетах и материалах: форсировка двигателя (+8 % мощности за уровень), модернизация котла (−8 % нагрева, +10 % эффективности котла, +4 °C к порогу и максимуму температуры), расширение бункера (+20 угля), экономия топлива (+10 % эффективности топлива), усиленные тормоза (+12 %), ходовой механизм (+12 %, меньше сопротивление), скоростной ход (+5 км/ч). Покупка проверяет монеты, материалы, максимальный уровень и неизвестный id, списывает ресурсы атомарно и не повторяется при повторном нажатии; после покупки характеристики пересчитываются и сразу действуют в поездке. Увеличение бака не добавляет уголь бесплатно.
+- **Визуальная модернизация:** `UpgradeVisualController` (`UpgradeVisuals` в `scenes/LocomotiveModel.tscn`) читает уровни `UpgradeManager` и применяет их к общей модели в поездке и депо: паропроводы двигателя, бандажи котла, растущие боковые баки и экономайзер на трубе, тормозные башмаки/цилиндры/тяги, бандажи/ступицы/противовесы колёс, буксы и рессоры, обтекатели. При нулевых уровнях базовый вид не меняется; при покупке детали обновляются без дублей, в депо вид соответствует уровням и совпадает с поездкой.
 
 ## Автопроверки
 
@@ -106,11 +107,14 @@
 # Этап 5, часть 2: улучшения (.tres), стоимость, атомарная покупка, пересчёт характеристик, влияние на геймплей, сессия
 & 'C:\Users\user\Desktop\AI_Project\tools\godot\Godot_v4.8-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script res://tests/stage5_upgrades_check.gd
 
+# Этап 5, часть 3: визуальные улучшения по уровням, без дублей, геометрия, совпадение вида в поездке и депо
+& 'C:\Users\user\Desktop\AI_Project\tools\godot\Godot_v4.8-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script res://tests/stage5_visuals_check.gd
+
 # Проверка этапа 2 на другой частоте (30 или 144):
 & 'C:\Users\user\Desktop\AI_Project\tools\godot\Godot_v4.8-stable_win64_console.exe' --headless --path . --fixed-fps 30 --script res://tests/stage2_check.gd -- --fps=30
 ```
 
-`stage1_check.gd` и `stage2_check.gd` отключают расход угля и нагрев двигателя после загрузки `Main.tscn`, чтобы проверять только механику своего этапа; `stage3_check.gd` дополнительно отключает `Challenges` и `Events`; все системы этапа 4 проверяет `stage4_check.gd`; `stage5_check.gd` загружает `Depot.tscn` и `Game.tscn` (сессию) и проверяет переходы в депо и обратно; `stage5_upgrades_check.gd` проверяет улучшения, атомарность покупки, пересчёт характеристик, влияние на геймплей и сохранение в сессии.
+`stage1_check.gd` и `stage2_check.gd` отключают расход угля и нагрев двигателя после загрузки `Main.tscn`, чтобы проверять только механику своего этапа; `stage3_check.gd` дополнительно отключает `Challenges` и `Events`; все системы этапа 4 проверяет `stage4_check.gd`; `stage5_check.gd` загружает `Depot.tscn` и `Game.tscn` (сессию) и проверяет переходы в депо и обратно; `stage5_upgrades_check.gd` проверяет улучшения, атомарность покупки, пересчёт характеристик, влияние на геймплей и сохранение в сессии; `stage5_visuals_check.gd` — визуальные улучшения по уровням, отсутствие дублей, геометрию деталей и совпадение вида в поездке и депо.
 
 Успех — строка `ИТОГ: все проверки пройдены` и код возврата 0.
 
@@ -137,6 +141,7 @@ game/
 │   ├── TrainController.gd   движение по сети сегментов: регулятор, торможение, сопротивление, переходы;
 │   │                        power = регулятор × эффективность (0 без топлива)
 │   ├── TrainVisuals.gd      вращение колёс по пройденному пути
+│   ├── UpgradeVisualController.gd визуальные улучшения модели по уровням UpgradeManager
 │   ├── TrainCamera.gd       орбитальная камера со сглаживанием
 │   ├── FuelSystem.gd        запас угля в инвентаре, расход при работающем двигателе, заправка
 │   ├── EngineSystem.gd      температура, нагрев/охлаждение, перегрев и эффективность
@@ -174,7 +179,8 @@ game/
 │   ├── stage3_check.gd      headless-автопроверка этапа 3
 │   ├── stage4_check.gd      headless-автопроверка этапа 4
 │   ├── stage5_check.gd      headless-автопроверка этапа 5, части 1
-│   └── stage5_upgrades_check.gd headless-автопроверка этапа 5, части 2
+│   ├── stage5_upgrades_check.gd headless-автопроверка этапа 5, части 2
+│   └── stage5_visuals_check.gd headless-автопроверка этапа 5, части 3
 ├── resources/
 │   ├── items/               ResourceDefinition (.tres): coal, scrap_metal, spare_parts, tech_components
 │   ├── challenges/          ChallengeDefinition (.tres): 6 типов испытаний + временное испытание события
@@ -240,6 +246,7 @@ game/
 - Прогресс — `UpgradeProgress` (уровни по `id`), создаётся в памяти сессии; сохранение на диск — этап 8.
 - `LocomotiveStats` (`scripts/LocomotiveStats.gd`): `get_value(stat)`, `get_base_value(stat)`, `get_base_stats()`, `has_base_stat(stat)`, `stats_changed`. Ключи: `engine_power`, `max_speed_kmh`, `allowed_max_speed_kmh`, `effective_max_speed_kmh`, `boiler_efficiency`, `heating_rate`, `cooling_rate`, `overheat_temperature`, `max_temperature`, `overheat_resistance`, `min_efficiency`, `max_coal`, `idle_burn_rate`, `full_power_burn_rate`, `fuel_efficiency`, `coal_consumption`, `current_coal`, `braking_efficiency`, `max_brake_deceleration`, `brake_deceleration`, `brake_build_rate`, `wheel_efficiency`, `drag_linear`, `drag_quadratic`.
 - Базовые множители: `fuel_efficiency` делит `idle_burn_rate` и `full_power_burn_rate`; `braking_efficiency` умножает `max_brake_deceleration` и `brake_build_rate`; `wheel_efficiency` делит `drag_linear` и `drag_quadratic`; `overheat_resistance` прибавляется к `overheat_temperature` и `max_temperature`.
+- Визуальные компоненты (`UpgradeVisualController`, узел `Model/UpgradeVisuals`): `engine_power` — пара латунных паропроводов за уровень; `boiler` — бандаж котла за уровень; `fuel_tank` — боковые баки, растущие по высоте и длине; `fuel_saving` — экономайзер-искрогаситель на трубе, растущий по высоте; `brakes` — башмаки по осям (1–3), цилиндры (4), тяги (5); `wheels` — бандажи (1), ступицы (2), противовесы (3) на колёсах, буксы (4) и рессоры (5) на раме; `top_speed` — обтекатели, растущие с уровнем. Контроллер подписан на `UpgradeManager.changed`, хранит только применённые уровни и пересобирает изменившийся компонент без дублей; привязка в поездке — через `Train/Stats`, в депо — `Depot.bind_session(..., upgrades)`.
 
 ## Ресурсы, экономика и заправка
 

@@ -18,14 +18,17 @@ signal exit_requested
 
 var _economy: EconomyManager
 var _inventory: ResourceInventory
+var _upgrades: UpgradeManager
 
 
 ## Передаёт ссылки на состояние текущей сессии до добавления сцены в дерево.
-func bind_session(economy: EconomyManager, inventory: ResourceInventory) -> void:
+func bind_session(economy: EconomyManager, inventory: ResourceInventory, upgrades: UpgradeManager = null) -> void:
 	_economy = economy
 	_inventory = inventory
+	_upgrades = upgrades
 	if is_node_ready():
 		_update_summary()
+		_apply_upgrades()
 
 
 func _ready() -> void:
@@ -34,6 +37,13 @@ func _ready() -> void:
 		$Track.add_child(TrackBuilder.build_segment(segment, track_profile))
 	_exit_button.pressed.connect(_on_exit_pressed)
 	_update_summary()
+	_apply_upgrades()
+
+
+func _apply_upgrades() -> void:
+	var visuals := _train_model.get_node_or_null("UpgradeVisuals") as UpgradeVisualController
+	if visuals != null:
+		visuals.bind_upgrades(_upgrades)
 
 
 func _on_exit_pressed() -> void:

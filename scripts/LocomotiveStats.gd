@@ -33,6 +33,11 @@ func bind_upgrades(manager: UpgradeManager) -> void:
 	recalculate()
 
 
+## Менеджер улучшений, к которому привязаны характеристики (может быть null).
+func get_upgrade_manager() -> UpgradeManager:
+	return _upgrades
+
+
 ## Базовые значения всех характеристик (до улучшений).
 func get_base_stats() -> Dictionary:
 	if config == null:
