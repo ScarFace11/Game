@@ -119,6 +119,9 @@ func get_offer() -> Dictionary:
 	if economy != null and price_per_unit > 0.0:
 		# Небольшой запас компенсирует двоичную погрешность (15 / 0.6 = 25).
 		units = mini(units, int(floor((float(coins) + 0.000001) / price_per_unit)))
+	# Цена округляется вверх: при малой цене units может не поместиться в coins.
+	while units > 0 and economy != null and _cost_for(units) > coins:
+		units -= 1
 	if units <= 0:
 		return {"status": &"no_coins", "units": 0, "cost": 0}
 	var cost := _cost_for(units) if economy != null else 0
@@ -126,7 +129,7 @@ func get_offer() -> Dictionary:
 
 
 func _cost_for(units: int) -> int:
-	if units <= 0:
+	if units <= 0 or price_per_unit <= 0.0:
 		return 0
 	return maxi(1, ceili(float(units) * price_per_unit - 0.000001))
 
@@ -140,7 +143,7 @@ func get_prompt() -> String:
 		&"full":
 			return "Бак полон"
 		&"no_coins":
-			return "Недостаточно монет (нужно %d)" % _cost_for(refuel_step)
+			return "Недостаточно монет (нужно %d)" % _cost_for(mini(refuel_step, maxi(fuel.max_coal - fuel.fuel(), 0)))
 	return ""
 
 
@@ -157,11 +160,14 @@ func try_refuel() -> StringName:
 		&"ok":
 			var units: int = offer["units"]
 			var cost: int = offer["cost"]
+			if economy != null and cost > 0 and not economy.spend(cost):
+				refuel_failed.emit("Недостаточно монет для заправки")
+				return &"no_coins"
 			var added := fuel.refuel(units, &"refuel")
 			if added <= 0:
+				if economy != null and cost > 0:
+					economy.add_coins(cost, &"refund")
 				return &"full"
-			if economy != null and cost > 0:
-				economy.spend(cost)
 			refueled.emit(added, cost)
 		&"full":
 			refuel_failed.emit("Бак полон")

@@ -526,8 +526,40 @@ func _check_refuel() -> void:
 	inventory.remove(&"coal", 10)
 	await _physics_frames(3)
 	_check(pickup.is_collected() and fuel.fuel() == 93, "После освобождения места предмет собран: уголь %d" % fuel.fuel())
+
+	# Предмет не собирается частично и не теряет единицы ресурса.
+	inventory.add(&"coal", 5, &"test")
+	var climb_pickup := main.get_node("Pickups/PickupClimbCoal") as ResourcePickup
+	train._segment = train.network.get_segment(&"climb")
+	train._segment_distance = 45.0
+	train._apply_transform()
+	await _physics_frames(3)
+	_check(not climb_pickup.is_collected() and fuel.fuel() == 98,
+		"Предмет не собирается частично (место 2 из 4): уголь %d" % fuel.fuel())
+	inventory.remove(&"coal", 5)
+	await _physics_frames(3)
+	_check(climb_pickup.is_collected() and fuel.fuel() == 97,
+		"После освобождения места предмет собран целиком: уголь %d" % fuel.fuel())
 	Input.action_release("train_power")
 	await _free_main(main)
+
+	# Нулевая и очень малая цена: нет бесплатной выдачи при нехватке монет.
+	var edge_main := _new_main()
+	await _physics_frames(3)
+	var edge_station := edge_main.get_node("RefuelStation") as RefuelStation
+	var edge_economy := edge_main.get_node("Economy") as EconomyManager
+	var edge_fuel := (edge_main.get_node("Train") as TrainController).fuel
+	edge_economy.spend(edge_economy.coins)
+	edge_station.price_per_unit = 0.0000001
+	var edge_coal := edge_fuel.fuel()
+	_check(edge_station.try_refuel() == &"no_coins" and edge_fuel.fuel() == edge_coal
+		and edge_economy.coins == 0,
+		"Малая цена не даёт бесплатный уголь при нуле монет")
+	edge_station.price_per_unit = 0.0
+	_check(edge_station.get_offer()["cost"] == 0 and edge_station.try_refuel() == &"ok"
+		and edge_fuel.fuel() == edge_coal + 25 and edge_economy.coins == 0,
+		"Нулевая цена — бесплатная заправка без списаний (уголь %d)" % edge_fuel.fuel())
+	await _free_main(edge_main)
 
 	# Вне радиуса действия заправка недоступна.
 	var far_main := _new_main()

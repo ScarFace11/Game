@@ -193,7 +193,7 @@ func _tick(p: ChallengeProgress, delta: float) -> void:
 		ChallengeDefinition.Type.COLLECT_RESOURCES:
 			_tick_collect(p)
 		ChallengeDefinition.Type.CLIMB:
-			_tick_climb(p)
+			_tick_climb(p, delta)
 		ChallengeDefinition.Type.CAREFUL_DRIVING:
 			_tick_careful(p)
 	if p.state != ChallengeProgress.State.ACTIVE:
@@ -259,7 +259,7 @@ func _tick_collect(p: ChallengeProgress) -> void:
 		_complete(p)
 
 
-func _tick_climb(p: ChallengeProgress) -> void:
+func _tick_climb(p: ChallengeProgress, delta: float) -> void:
 	var d := p.definition
 	var target := network.get_segment(d.target_segment_id) if network != null else null
 	if target == null or train.current_segment == null:
@@ -269,7 +269,9 @@ func _tick_climb(p: ChallengeProgress) -> void:
 	var last_id := StringName(rt.get("last_segment_id", &""))
 	var entered := bool(rt.get("entered", false))
 	if train.current_segment == target:
-		if not entered and last_id != target.segment_id and train.segment_distance <= 1.0:
+		# Порог входа растёт с шагом кадра, чтобы редкий кадр не пропускал начало подъёма.
+		var entry_window := maxf(1.0, absf(train.speed_mps) * delta + 0.25)
+		if not entered and last_id != target.segment_id and train.segment_distance <= entry_window:
 			entered = true
 			rt["entered"] = true
 		if entered:

@@ -596,6 +596,31 @@ func _check_climb() -> void:
 		"Проезд только второй половины подъёма (вход в середину) не засчитан")
 	await _free_main(mid_main)
 
+	# Большой шаг кадра не должен пропускать вход на подъём (порог растёт со скоростью).
+	var lag_main := _new_main(false, false, false)
+	await _physics_frames(2)
+	var lag_challenges := lag_main.get_node("Challenges") as ChallengeManager
+	var lag_train := lag_main.get_node("Train") as TrainController
+	var lag_net := lag_main.get_node("TestNetwork") as TrackNetwork
+	lag_challenges.start_challenge(&"climb")
+	var lag_p := lag_challenges.get_progress(&"climb")
+	var lag_before := lag_net.get_segment(&"straight_after_left")
+	lag_train._segment = lag_before
+	lag_train._segment_distance = lag_before.get_length() - 1.0
+	lag_train._speed = 0.5
+	lag_train._apply_transform()
+	await physics_frame
+	lag_challenges.set_physics_process(false)
+	lag_train._segment = lag_net.get_segment(&"climb")
+	lag_train._segment_distance = 2.5
+	lag_train._speed = 16.0
+	lag_train._apply_transform()
+	lag_challenges._physics_process(0.25)
+	_check(lag_p.state == ChallengeProgress.State.ACTIVE and bool(lag_p.runtime.get("entered", false))
+		and lag_p.progress > 0.0,
+		"Вход на подъём засчитан при большом шаге кадра (2,5 м за кадр)")
+	await _free_main(lag_main)
+
 	# Перегрев лишает бонуса за дополнительное условие (остаётся базовая награда).
 	var hot_main := _new_main(false, false, false)
 	await _physics_frames(2)

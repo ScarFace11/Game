@@ -85,8 +85,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if target.global_position.distance_to(global_position) > pickup_radius:
 		return
-	if inventory.get_space(definition.id) <= 0:
-		# Уголь полон — предмет остаётся на карте до освобождения места.
+	if inventory.get_space(definition.id) < amount:
+		# Места на весь предмет нет — предмет остаётся на карте до освобождения места.
 		return
 	var added := inventory.add(definition.id, amount, &"pickup")
 	if added <= 0:
