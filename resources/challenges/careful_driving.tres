@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ChallengeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ChallengeDefinition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/ChallengeReward.gd" id="2_reward"]
+
+[sub_resource type="Resource" id="ChallengeReward_careful"]
+script = ExtResource("2_reward")
+coins = 20
+flawless_coins = 5
+
+[resource]
+script = ExtResource("1_def")
+id = &"careful_driving"
+title = "Аккуратное вождение"
+description = "Пройдите участок, не превышая ограничение скорости; превышение — провал."
+type = 5
+reward = SubResource("ChallengeReward_careful")
+target_segment_id = &"climb"
+max_speed_kmh = 45.0
+fail_on_violation = true

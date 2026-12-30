@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ChallengeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ChallengeDefinition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/ChallengeReward.gd" id="2_reward"]
+
+[sub_resource type="Resource" id="ChallengeReward_speed"]
+script = ExtResource("2_reward")
+coins = 15
+flawless_coins = 5
+
+[resource]
+script = ExtResource("1_def")
+id = &"speed_control"
+title = "Контроль скорости"
+description = "Держите скорость в заданном диапазоне, не выходя за него."
+type = 0
+reward = SubResource("ChallengeReward_speed")
+min_speed_kmh = 20.0
+max_speed_kmh = 50.0
+required_time = 8.0
+decay_per_second = 2.0
+reset_on_exit = false

@@ -16,6 +16,20 @@
 [ext_resource type="Resource" path="res://resources/items/scrap_metal.tres" id="15_scrap"]
 [ext_resource type="Resource" path="res://resources/items/spare_parts.tres" id="16_parts"]
 [ext_resource type="Resource" path="res://resources/items/tech_components.tres" id="17_tech"]
+[ext_resource type="Script" path="res://scripts/RewardSystem.gd" id="18_reward_system"]
+[ext_resource type="Script" path="res://scripts/ChallengeManager.gd" id="19_challenges"]
+[ext_resource type="Script" path="res://scripts/EventManager.gd" id="20_events"]
+[ext_resource type="Resource" path="res://resources/challenges/speed_control.tres" id="21_ch_speed"]
+[ext_resource type="Resource" path="res://resources/challenges/fuel_economy.tres" id="22_ch_fuel"]
+[ext_resource type="Resource" path="res://resources/challenges/timed_checkpoint.tres" id="23_ch_ckpt"]
+[ext_resource type="Resource" path="res://resources/challenges/collect_resources.tres" id="24_ch_collect"]
+[ext_resource type="Resource" path="res://resources/challenges/climb.tres" id="25_ch_climb"]
+[ext_resource type="Resource" path="res://resources/challenges/careful_driving.tres" id="26_ch_careful"]
+[ext_resource type="Resource" path="res://resources/events/resource_discovery.tres" id="27_ev_discovery"]
+[ext_resource type="Resource" path="res://resources/events/abandoned_cargo.tres" id="28_ev_cargo"]
+[ext_resource type="Resource" path="res://resources/events/temporary_challenge.tres" id="29_ev_temp"]
+[ext_resource type="Resource" path="res://resources/events/speed_limit.tres" id="30_ev_limit"]
+[ext_resource type="Resource" path="res://resources/events/alternative_route.tres" id="31_ev_route"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cvmbd"]
 
@@ -197,9 +211,42 @@ train = NodePath("../Train")
 network = NodePath("../TestNetwork")
 economy = NodePath("../Economy")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1165211226 node_paths=PackedStringArray("train", "inventory", "economy", "station") instance=ExtResource("7_mwfav")]
+[node name="RewardSystem" type="Node" parent="." unique_id=520020220 node_paths=PackedStringArray("economy", "inventory")]
+script = ExtResource("18_reward_system")
+economy = NodePath("../Economy")
+inventory = NodePath("../Inventory")
+
+[node name="Challenges" type="Node" parent="." unique_id=520020230 node_paths=PackedStringArray("train", "network", "inventory", "rewards")]
+script = ExtResource("19_challenges")
+train = NodePath("../Train")
+network = NodePath("../TestNetwork")
+inventory = NodePath("../Inventory")
+rewards = NodePath("../RewardSystem")
+definitions = Array[ChallengeDefinition]([ExtResource("21_ch_speed"), ExtResource("22_ch_fuel"), ExtResource("23_ch_ckpt"), ExtResource("24_ch_collect"), ExtResource("25_ch_climb"), ExtResource("26_ch_careful")])
+auto_start_ids = Array[StringName]([&"speed_control", &"fuel_economy", &"climb"])
+max_active = 4
+
+[node name="Events" type="Node" parent="." unique_id=520020240 node_paths=PackedStringArray("train", "network", "inventory", "challenges", "rewards", "pickups_root")]
+script = ExtResource("20_events")
+train = NodePath("../Train")
+network = NodePath("../TestNetwork")
+inventory = NodePath("../Inventory")
+challenges = NodePath("../Challenges")
+rewards = NodePath("../RewardSystem")
+pickups_root = NodePath("../Pickups")
+definitions = Array[EventDefinition]([ExtResource("27_ev_discovery"), ExtResource("28_ev_cargo"), ExtResource("29_ev_temp"), ExtResource("30_ev_limit"), ExtResource("31_ev_route")])
+check_interval = 10.0
+chance = 0.4
+initial_delay = 15.0
+min_distance_between_events = 150.0
+random_seed = 4242
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1165211226 node_paths=PackedStringArray("train", "inventory", "economy", "station", "challenges", "events", "rewards") instance=ExtResource("7_mwfav")]
 script = ExtResource("8_3p2gp")
 train = NodePath("../Train")
 inventory = NodePath("../Inventory")
 economy = NodePath("../Economy")
 station = NodePath("../RefuelStation")
+challenges = NodePath("../Challenges")
+events = NodePath("../Events")
+rewards = NodePath("../RewardSystem")

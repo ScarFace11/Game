@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EventDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/EventDefinition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://resources/challenges/temp_slow_down.tres" id="2_challenge"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"temporary_challenge"
+title = "Временное испытание"
+description = "Поступило срочное задание — выполните его, пока не вышло время."
+type = 2
+temporary_challenge = ExtResource("2_challenge")

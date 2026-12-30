@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EventDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/EventDefinition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/ChallengeReward.gd" id="2_reward"]
+[ext_resource type="Script" path="res://scripts/ResourceStack.gd" id="3_stack"]
+
+[sub_resource type="Resource" id="ResourceStack_scrap"]
+script = ExtResource("3_stack")
+resource_id = &"scrap_metal"
+amount = 2
+
+[sub_resource type="Resource" id="ResourceStack_parts"]
+script = ExtResource("3_stack")
+resource_id = &"spare_parts"
+amount = 1
+
+[sub_resource type="Resource" id="ChallengeReward_cargo"]
+script = ExtResource("2_reward")
+coins = 5
+resources = Array[ResourceStack]([SubResource("ResourceStack_scrap"), SubResource("ResourceStack_parts")])
+
+[resource]
+script = ExtResource("1_def")
+id = &"abandoned_cargo"
+title = "Заброшенный груз"
+description = "Рядом с путями замечен брошенный груз — подъезжайте ближе."
+type = 1
+reward = SubResource("ChallengeReward_cargo")

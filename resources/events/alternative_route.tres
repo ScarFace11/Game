@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EventDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/EventDefinition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/ChallengeReward.gd" id="2_reward"]
+[ext_resource type="Script" path="res://scripts/ResourceStack.gd" id="3_stack"]
+
+[sub_resource type="Resource" id="ResourceStack_coal"]
+script = ExtResource("3_stack")
+resource_id = &"coal"
+amount = 2
+
+[sub_resource type="Resource" id="ChallengeReward_alt"]
+script = ExtResource("2_reward")
+coins = 10
+resources = Array[ResourceStack]([SubResource("ResourceStack_coal")])
+
+[resource]
+script = ExtResource("1_def")
+id = &"alternative_route"
+title = "Альтернативный маршрут"
+description = "На развилке открыта альтернативная ветка — выберите её для награды."
+type = 4
+reward = SubResource("ChallengeReward_alt")
+junction_segment_id = &"to_junction"
+alternative_branch_id = &"combined_right"

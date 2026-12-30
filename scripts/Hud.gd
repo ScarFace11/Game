@@ -1,9 +1,9 @@
 class_name Hud
 extends CanvasLayer
 ## Игровой HUD: скорость, мощность, тормоз, уголь, температура и предупреждения;
-## монеты и ресурсы; панель развилки; панель заправки; всплывающие уведомления.
-## Только читает публичные свойства TrainController/TrackNetwork/RefuelStation
-## и слушает сигналы ResourceInventory/EconomyManager, ничего в них не меняя.
+## монеты и ресурсы; панель развилки; панель заправки; панель испытаний и
+## событий; всплывающие уведомления. Только читает публичные свойства и
+## слушает сигналы, ничего в них не меняя.
 
 ## Локомотив, состояние которого отображается.
 @export var train: TrainController
@@ -13,6 +13,12 @@ extends CanvasLayer
 @export var economy: EconomyManager
 ## Ближайшая точка заправки (панель показывается только в радиусе действия).
 @export var station: RefuelStation
+## Испытания (панель активных испытаний и уведомления).
+@export var challenges: ChallengeManager
+## Случайные события (строка активного события и уведомления).
+@export var events: EventManager
+## Единая выдача наград (уведомления о наградах).
+@export var rewards: RewardSystem
 
 @export_group("Notifications")
 ## Сколько секунд висит всплывающее уведомление.
@@ -36,13 +42,23 @@ extends CanvasLayer
 @onready var _junction_panel: PanelContainer = %JunctionPanel
 @onready var _junction_title: Label = %JunctionTitle
 @onready var _junction_choices: RichTextLabel = %JunctionChoices
+@onready var _challenges_panel: PanelContainer = %ChallengesPanel
+@onready var _challenges_list: VBoxContainer = %ChallengesList
+@onready var _event_label: Label = %EventLabel
 
 var _braking_shown := false
 var _resource_labels: Dictionary = {}
+var _challenge_rows: Array[Dictionary] = []
 var _toast_time_left := 0.0
+var _bar_bg := StyleBoxFlat.new()
+var _bar_fill := StyleBoxFlat.new()
 
 
 func _ready() -> void:
+	_bar_bg.bg_color = Color(0.2, 0.22, 0.26, 0.9)
+	_bar_bg.set_corner_radius_all(3)
+	_bar_fill.bg_color = Color(0.95, 0.72, 0.25, 1.0)
+	_bar_fill.set_corner_radius_all(3)
 	_build_resource_rows()
 	if inventory != null:
 		inventory.resource_changed.connect(_on_resource_changed)
@@ -54,8 +70,22 @@ func _ready() -> void:
 	if station != null:
 		station.refueled.connect(_on_refueled)
 		station.refuel_failed.connect(_on_refuel_failed)
+	if rewards != null:
+		rewards.reward_granted.connect(_on_reward_granted)
+	if challenges != null:
+		challenges.challenge_started.connect(_on_challenge_started)
+		challenges.challenge_progressed.connect(_on_challenge_progressed)
+		challenges.challenge_completed.connect(_on_challenge_completed)
+		challenges.challenge_failed.connect(_on_challenge_failed)
+		challenges.challenge_finished.connect(_on_challenge_finished)
+	if events != null:
+		events.event_started.connect(_on_event_started)
+		events.event_finished.connect(_on_event_finished)
 	_toast_panel.visible = false
 	_refuel_panel.visible = false
+	_event_label.visible = false
+	_challenges_panel.visible = false
+	_rebuild_challenge_rows()
 
 
 func _process(delta: float) -> void:
@@ -70,6 +100,7 @@ func _process(delta: float) -> void:
 	_update_engine()
 	_update_refuel()
 	_update_junction()
+	_update_challenges()
 
 
 func _update_brake(brake: float) -> void:
@@ -202,8 +233,9 @@ func _on_coins_changed(coins: int) -> void:
 
 
 func _on_coins_added(amount: int, source: StringName, detail: String) -> void:
-	if source != &"distance":
-		show_toast("+%d монет — %s" % [amount, detail])
+	if source == &"distance" or source == &"challenge" or source == &"event":
+		return
+	show_toast("+%d монет — %s" % [amount, detail])
 
 
 func _on_refueled(amount: int, cost: int) -> void:
@@ -227,3 +259,112 @@ func _update_toast(delta: float) -> void:
 	_toast_time_left -= delta
 	if _toast_time_left <= 0.0:
 		_toast_panel.visible = false
+
+
+# --- Испытания и события ---
+
+func _rebuild_challenge_rows() -> void:
+	for child in _challenges_list.get_children():
+		child.queue_free()
+	_challenge_rows.clear()
+	if challenges == null:
+		return
+	for active in challenges.get_active():
+		var definition := active.definition
+		if definition == null:
+			continue
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 1)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_challenges_list.add_child(row)
+		var title := Label.new()
+		title.add_theme_font_size_override("font_size", 15)
+		title.add_theme_color_override("font_color", Color(0.93, 0.95, 0.97))
+		row.add_child(title)
+		var description := Label.new()
+		description.text = definition.description
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description.add_theme_font_size_override("font_size", 11)
+		description.add_theme_color_override("font_color", Color(0.62, 0.68, 0.75))
+		row.add_child(description)
+		var goal := Label.new()
+		goal.text = "Цель: %s" % definition.goal_text(challenges.network, challenges.inventory)
+		goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		goal.add_theme_font_size_override("font_size", 11)
+		goal.add_theme_color_override("font_color", Color(0.82, 0.86, 0.9))
+		row.add_child(goal)
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(0.0, 6.0)
+		bar.show_percentage = false
+		bar.add_theme_stylebox_override("background", _bar_bg)
+		bar.add_theme_stylebox_override("fill", _bar_fill)
+		row.add_child(bar)
+		var detail := Label.new()
+		detail.add_theme_font_size_override("font_size", 11)
+		detail.add_theme_color_override("font_color", Color(0.76, 0.82, 0.88))
+		row.add_child(detail)
+		_challenge_rows.append({"progress": active, "title": title, "bar": bar, "detail": detail})
+
+
+func _update_challenges() -> void:
+	var has_event := events != null and events.is_active()
+	_event_label.visible = has_event
+	if has_event:
+		var definition := events.get_active_definition()
+		_event_label.text = "Событие: %s — %s" % [definition.title, events.get_active_detail()]
+	for row in _challenge_rows:
+		var active := row["progress"] as ChallengeProgress
+		if active == null or active.definition == null:
+			continue
+		var state_text := "активно"
+		if active.violations > 0:
+			state_text = "нарушений: %d" % active.violations
+		(row["title"] as Label).text = "%s — %s" % [active.definition.title, state_text]
+		(row["bar"] as ProgressBar).value = active.progress * 100.0
+		var parts := PackedStringArray()
+		parts.append("%d %%" % roundi(active.progress * 100.0))
+		if not active.detail.is_empty():
+			parts.append(active.detail)
+		var left := active.time_left()
+		if left >= 0.0:
+			parts.append("осталось %d с" % ceili(left))
+		(row["detail"] as Label).text = " · ".join(parts)
+	_challenges_panel.visible = not _challenge_rows.is_empty() or has_event
+
+
+func _on_challenge_started(progress: ChallengeProgress) -> void:
+	_rebuild_challenge_rows()
+	show_toast("Испытание начато: %s" % progress.definition.title)
+
+
+func _on_challenge_progressed(progress: ChallengeProgress) -> void:
+	show_toast("Испытание «%s»: %d %%" % [progress.definition.title, roundi(progress.progress * 100.0)])
+
+
+func _on_challenge_completed(progress: ChallengeProgress, result: Dictionary) -> void:
+	var summary := String(result.get("summary", ""))
+	var text := "Испытание выполнено: %s" % progress.definition.title
+	if not summary.is_empty():
+		text += " · Награда: " + summary
+	show_toast(text)
+
+
+func _on_challenge_failed(progress: ChallengeProgress, reason: String) -> void:
+	show_toast("Испытание провалено: %s — %s" % [progress.definition.title, reason])
+
+
+func _on_challenge_finished(_progress: ChallengeProgress) -> void:
+	_rebuild_challenge_rows()
+
+
+func _on_event_started(definition: EventDefinition, detail: String) -> void:
+	show_toast("Событие: %s — %s" % [definition.title, detail])
+
+
+func _on_event_finished(definition: EventDefinition, success: bool, message: String) -> void:
+	var prefix := "Событие выполнено" if success else "Событие завершено"
+	show_toast("%s: %s — %s" % [prefix, definition.title, message])
+
+
+func _on_reward_granted(_key: StringName, _source: StringName, detail: String, summary: String) -> void:
+	show_toast("Награда: %s — %s" % [summary, detail])

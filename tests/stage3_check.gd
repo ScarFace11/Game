@@ -69,6 +69,10 @@ func _action_event(action: StringName) -> InputEventAction:
 func _new_main() -> Node:
 	var main: Node = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
+	# Этап 3 проверяет свои системы в изоляции: награды/события этапа 4 не должны
+	# менять эталонный баланс монет и набор собранных предметов.
+	(main.get_node("Challenges") as ChallengeManager).enabled = false
+	(main.get_node("Events") as EventManager).enabled = false
 	return main
 
 

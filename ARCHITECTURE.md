@@ -64,19 +64,26 @@ Railway Evolution — 3D-игра о развитии железнодорожн
 Денежные операции и изменение ресурсов должны проходить через соответствующие компоненты, а не напрямую из интерфейса.
 
 ### 2.5. Challenge System
-Отвечает за испытания и события.
+Отвечает за испытания и случайные события. Определения — данные (`.tres`), логика — в менеджерах; награды выдаются только через `RewardSystem` (`EconomyManager` + `ResourceInventory`).
 
 Компоненты:
-- ChallengeManager;
-- ChallengeDefinition;
-- EventManager.
+- ChallengeManager — активные/доступные испытания, лимит одновременных, прогресс, провал, таймеры, награды;
+- ChallengeDefinition — параметры испытания (Resource, `resources/challenges/*.tres`);
+- ChallengeProgress — состояние и прогресс запущенного испытания;
+- ChallengeReward + ResourceStack — награда и бонусы за качество/доп. условие;
+- RewardSystem — единая защищённая от повторов выдача наград по ключу;
+- EventManager — генерация и ведение активного случайного события;
+- EventDefinition — параметры события (Resource, `resources/events/*.tres`).
 
 Поддерживаемые типы испытаний:
 - контроль скорости;
-- прохождение за время;
 - экономия топлива;
-- сбор предметов;
-- преодоление подъёмов.
+- скоростной заезд (контрольная точка за время);
+- сбор ресурсов;
+- преодоление подъёма;
+- аккуратное вождение.
+
+Типы случайных событий: обнаружение ресурсов, заброшенный груз, временное испытание, временное ограничение скорости, альтернативный маршрут (только реальная ветка `TrackNetwork`). Генерация: вероятность, интервал, задержка, минимальная дистанция между событиями, маска типов, привязка к сегментам маршрута, запрет повтора типа подряд, не более одного активного события. События не двигают поезд, не меняют его скорость и не проваливают испытания.
 
 ### 2.6. Depot System
 Отвечает за обслуживание и развитие локомотива.
@@ -313,9 +320,9 @@ RailwayEvolution/
 
 Архитектура является ориентиром. Фактические реализации должны соответствовать текущему состоянию проекта, а не создавать заранее неиспользуемые системы.
 
-## 10. Текущее состояние проекта (этап 3)
+## 10. Текущее состояние проекта (этап 4)
 
-Реализовано и проверено автопроверками на этапе 3 (подробности — в `README.md` и `CHANGELOG.md`):
+Реализовано и проверено автопроверками на этапе 4 (подробности — в `README.md` и `CHANGELOG.md`):
 
 | Система | Реализованные компоненты | Файлы |
 |---|---|---|
@@ -324,7 +331,8 @@ RailwayEvolution/
 | Railway System | `TrackSegment` (`Path3D` + `Curve3D`), `TrackNetwork` (соединения, проверка стыков, развилки), `TrackProfile`, `TrackBuilder`, `TrackDebugView` | `scripts/Track*.gd`, `scenes/TestNetwork.tscn` |
 | Ресурсы | `ResourceDefinition` (Resource: id, название, описание, цвет; `.tres`), `ResourceInventory` (количества, лимиты, сигналы), `ResourcePickup` (привязка к сегменту, сбор при приближении, однократность) | `scripts/ResourceDefinition.gd`, `scripts/ResourceInventory.gd`, `scripts/ResourcePickup.gd`, `resources/items/*.tres` |
 | Экономика и заправка | `EconomyManager` (монеты, сигналы), `RouteRewardTracker` (монеты за путь, вехи, завершение; без повторных наград), `RefuelStation` (платная заправка по F в радиусе действия) | `scripts/EconomyManager.gd`, `scripts/RouteRewardTracker.gd`, `scripts/RefuelStation.gd` |
-| Представление | `Hud` (скорость, мощность, тормоз, уголь, температура, предупреждения, монеты, ресурсы, панель развилки, панель заправки, всплывающие уведомления) | `scripts/Hud.gd`, `scenes/Hud.tscn`, `scenes/Main.tscn` |
-| Тесты | `stage1_check.gd`, `stage2_check.gd` (60/30/144 FPS), `stage3_check.gd` | `tests/` |
+| Испытания и события | `ChallengeManager`, `ChallengeDefinition` + `ChallengeProgress` (6 типов), `EventManager` + `EventDefinition` (5 типов, генерация по вероятности/интервалу/дистанции/маске/маршруту), `RewardSystem` + `ChallengeReward` + `ResourceStack` (единая защищённая выдача наград), `.tres` в `resources/challenges/` и `resources/events/` | `scripts/Challenge*.gd`, `scripts/Event*.gd`, `scripts/RewardSystem.gd`, `scripts/ResourceStack.gd`, `resources/challenges/*.tres`, `resources/events/*.tres` |
+| Представление | `Hud` (скорость, мощность, тормоз, уголь, температура, предупреждения, монеты, ресурсы, панель развилки, панель заправки, панель активных испытаний и события, всплывающие уведомления) | `scripts/Hud.gd`, `scenes/Hud.tscn`, `scenes/Main.tscn` |
+| Тесты | `stage1_check.gd`, `stage2_check.gd` (60/30/144 FPS), `stage3_check.gd`, `stage4_check.gd` | `tests/` |
 
-Ещё не реализованы (следующие этапы): `TrainStats`, `TrainAssembly`, `LocomotiveConfig`, `RouteManager`, `GameManager`, пауза, `TrackJunction` как отдельный класс (развилка — сегмент с несколькими исходящими в `TrackNetwork`), испытания и события, депо и улучшения, исследования, сохранения. Autoload пока не используется.
+Ещё не реализованы (следующие этапы): `TrainStats`, `TrainAssembly`, `LocomotiveConfig`, `RouteManager`, `GameManager`, пауза, `TrackJunction` как отдельный класс (развилка — сегмент с несколькими исходящими в `TrackNetwork`), депо и улучшения, исследования, сохранения. Autoload пока не используется.
